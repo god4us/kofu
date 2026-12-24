@@ -1,0 +1,202 @@
+{
+  "schema": "autovibeuicraft/tokens/v1",
+  "meta": {
+    "name": "Kofu",
+    "projectId": "PRJ-02",
+    "projectName": "Kofu",
+    "version": "2.0.0",
+    "mode": "light",
+    "platform": "mobile-first-web",
+    "wcagTarget": "AA",
+    "referenceSources": [
+      "02-design/DESIGN.md",
+      "02-design/kofu.figcraft"
+    ],
+    "description": "Kofu Kids D2C & Full-Control Admin — Editorial Fashion Refresh v2.0 (Pure White Canvas + Warm Stone + Selective Rosewood + Minimalist Champagne VIP + Borderless Cards + Hover-Expand 2-Icon Footer)"
+  },
+  "color": {
+    "canvas": "#FFFFFF",
+    "surface": "#FFFFFF",
+    "surfaceMuted": "#F7F5F3",
+    "glassSurface": "#FFFFFFA6",
+    "glassBorder": "#ECE8E6E6",
+    "glassEdge": "#FFFFFFF2",
+    "glassInactiveText": "#5E585A",
+    "hairline": "#ECE8E6",
+    "controlBorder": "#8F888B",
+    "ink": "#171516",
+    "inkMuted": "#5E585A",
+    "inkSubtle": "#6E686A",
+    "inverse": "#FFFFFF",
+    "navBg": "#171516",
+    "navHover": "#2E2A2B",
+    "navActive": "#3C3638",
+    "navText": "#DDD8DA",
+    "roseBanner": "#F5EAEB",
+    "roseBannerEnd": "#EFE0E2",
+    "roseSoft": "#F9EFF1",
+    "roseSoftText": "#84384B",
+    "roseSoftBorder": "#EAD8DC",
+    "accent": {
+      "primary": "#9E475C",
+      "primaryHover": "#84384B",
+      "primaryActive": "#6E2D3D",
+      "secondary": "#F5EAEB",
+      "link": "#84384B",
+      "onPrimary": "#FFFFFF"
+    },
+    "vip": {
+      "badgeBg": "#F8F3EA",
+      "badgeBgHero": "#FFFFFFEB",
+      "badgeText": "#755223",
+      "surface": "#F8F3EA",
+      "border": "#E5D4B7",
+      "text": "#755223",
+      "progressTrack": "#EFE6D8",
+      "progressFill": "#9E475C"
+    },
+    "whatsapp": {
+      "primary": "#1F5E3E",
+      "hover": "#184B31",
+      "onPrimary": "#FFFFFF",
+      "softBg": "#EEF5F0",
+      "softText": "#1F5E3E"
+    },
+    "semantic": {
+      "success": { "fg": "#156E42", "bg": "#E8F7EF" },
+      "warning": { "fg": "#8C5200", "bg": "#FEF4E4" },
+      "danger": { "fg": "#B91C1C", "bg": "#FDECEC" },
+      "info": { "fg": "#1D4ED8", "bg": "#EDF3FE" }
+    },
+    "surfaceGradients": {
+      "heroMist": {
+        "fallback": "#F5EAEB",
+        "onColor": "#171516",
+        "css": "linear-gradient(135deg, #F5EAEB 0%, #EFE0E2 100%)"
+      }
+    },
+    "gradients": {
+      "rosewood": {
+        "fallback": "#84384B",
+        "css": "linear-gradient(135deg, #6E2D3D 0%, #84384B 50%, #9E475C 100%)"
+      }
+    },
+    "border": {
+      "default": "#ECE8E6",
+      "strong": "#D7D0CE",
+      "control": "#8F888B",
+      "focus": "#9E475C",
+      "error": "#B91C1C"
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "display": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "sans": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+      "mono": "ui-monospace, \"SF Mono\", Menlo, monospace"
+    },
+    "fontFamilies": {
+      "display": "Plus Jakarta Sans",
+      "sans": "Plus Jakarta Sans"
+    },
+    "numericVariant": "tabular-nums",
+    "floorFontSizePx": 12,
+    "mobileInputMinFontSizePx": 16,
+    "scale": {
+      "display": { "size": 40, "weight": 700, "lineHeight": 1.2, "letterSpacing": "-0.015em" },
+      "h1": { "size": 28, "weight": 700, "lineHeight": 1.28, "letterSpacing": "-0.012em" },
+      "h2": { "size": 22, "weight": 700, "lineHeight": 1.36, "letterSpacing": "-0.01em" },
+      "h3": { "size": 16, "weight": 600, "lineHeight": 1.375, "letterSpacing": "0em" },
+      "metric": { "size": 24, "weight": 700, "lineHeight": 1.2, "letterSpacing": "-0.015em", "tabularNums": true },
+      "body": { "size": 15, "weight": 400, "lineHeight": 1.47, "letterSpacing": "0em" },
+      "input": { "size": 16, "weight": 400, "lineHeight": 1.5, "letterSpacing": "0em" },
+      "label": { "size": 14, "weight": 600, "lineHeight": 1.43, "letterSpacing": "0em" },
+      "small": { "size": 13, "weight": 500, "lineHeight": 1.38, "letterSpacing": "0em" },
+      "caption": { "size": 12, "weight": 600, "lineHeight": 1.33, "letterSpacing": "0.01em" },
+      "displayHeroMobile": { "size": 24, "weight": 700, "lineHeight": 1.25, "letterSpacing": "-0.0125em" },
+      "h1Mobile": { "size": 22, "weight": 700, "lineHeight": 1.27, "letterSpacing": "-0.009em" },
+      "h2Mobile": { "size": 18, "weight": 700, "lineHeight": 1.33, "letterSpacing": "-0.006em" }
+    }
+  },
+  "spacing": {
+    "0": 0,
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "20": 20,
+    "xl": 24,
+    "2xl": 32,
+    "10": 40,
+    "12": 48,
+    "16": 64,
+    "gutter": 24,
+    "gutterMobile": 12,
+    "cardPadding": 16
+  },
+  "radius": {
+    "xs": 6,
+    "sm": 10,
+    "control": 12,
+    "md": 12,
+    "lg": 16,
+    "tile": 12,
+    "sheet": 20,
+    "card": 16,
+    "pill": 9999
+  },
+  "shadow": {
+    "control": "0px 1px 2px rgba(23, 21, 22, 0.04)",
+    "card": "0px 4px 14px rgba(23, 21, 22, 0.05)",
+    "overlay": "0px 12px 32px rgba(23, 21, 22, 0.12)",
+    "stickyBar": "0px -4px 16px rgba(23, 21, 22, 0.04)"
+  },
+  "breakpoints": {
+    "mobile": 390,
+    "tablet": 768,
+    "desktop": 1440
+  },
+  "glass": {
+    "bottomNavBubble": {
+      "surface": "rgba(255, 255, 255, 0.65)",
+      "border": "rgba(236, 232, 230, 0.90)",
+      "edge": "rgba(255, 255, 255, 0.95)",
+      "backdropBlur": 24,
+      "shadow": "0px 8px 24px rgba(23, 21, 22, 0.08)",
+      "activePillBg": "rgba(245, 234, 235, 0.85)",
+      "activePillBorder": "rgba(255, 255, 255, 0.95)",
+      "activeText": "#84384B",
+      "inactiveText": "#5E585A"
+    }
+  },
+  "layout": {
+    "desktop": {
+      "width": 1440,
+      "height": 900,
+      "minHeight": 900,
+      "containerMaxWidth": 1280,
+      "paddingX": 32,
+      "columns": 12,
+      "gutter": 24,
+      "navbarHeight": 72,
+      "footerHeight": 76,
+      "adminSidebarWidth": 248
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "paddingX": 16,
+      "columns": 4,
+      "gutter": 12,
+      "safeTop": 47,
+      "safeBottom": 34,
+      "topBarHeight": 56,
+      "bottomNavHeight": 60,
+      "footerHeight": 72
+    },
+    "accessibility": {
+      "minTouchTargetPx": 44,
+      "minTouchGapPx": 8
+    }
+  }
+}

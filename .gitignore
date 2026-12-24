@@ -1,0 +1,40 @@
+﻿# Agent, Rulebooks & Private Working Files
+_agent/
+**/RULEBOOK_*.md
+**/00-setup.md
+**/01-spec.md
+**/02-design.md
+**/03-dev.md
+**/04-qa-release.md
+**/AGENTS.md
+*.backup.figcraft
+02-design/_qa-*/
+02-design/_showcase-renders/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+.env.production
+*.pem
+*.key
+
+# Dependencies, Build Outputs & Local Uploads
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+**/bin/
+*.exe
+*.out
+uploads/
+04-qa/jmeter/report-*/
+04-qa/jmeter/*.jtl
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

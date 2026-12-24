@@ -1,0 +1,416 @@
+{
+  "$schema": "autovibeuicraft/pages/v1",
+  "projectId": "PRJ-02",
+  "projectName": "Kofu",
+  "version": "1.0.0",
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900,
+      "storefrontContainerMaxWidth": 1280,
+      "adminSidebarWidth": 248
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "safeTop": 47,
+      "safeBottom": 34
+    }
+  },
+  "splashSequence": [
+    { "id": "P000a", "name": "Splash — Logo Mark Center", "viewport": "mobile", "next": "P000b" },
+    { "id": "P000b", "name": "Splash — Dusty Rose Wave & Tagline", "viewport": "mobile", "next": "P000c" },
+    { "id": "P000c", "name": "Splash — Ready Transition to Home", "viewport": "mobile", "next": "M001" }
+  ],
+  "desktopScreens": [
+    {
+      "id": "W001",
+      "route": "/",
+      "module": "Storefront",
+      "name": "Beranda Storefront (VIP Early Access & Terlaris)",
+      "fr": ["FR-003", "FR-004", "FR-009"],
+      "statesCovered": ["happy_path"],
+      "linksTo": ["W002", "W003", "W004", "W005", "W007", "W013", "W015", "W016", "OV01_D", "OV05_D", "OV10_D"]
+    },
+    {
+      "id": "W002",
+      "route": "/catalog",
+      "module": "Storefront",
+      "name": "Katalog Produk, Filter & Fase Rilis",
+      "fr": ["FR-003", "FR-004"],
+      "statesCovered": ["happy_path", "empty_state"],
+      "linksTo": ["W001", "W003", "W004", "W007", "OV03_D", "OV05_D"]
+    },
+    {
+      "id": "W003",
+      "route": "/products/[slug]",
+      "module": "Storefront",
+      "name": "Detail Produk — Open & VIP Early Access Aktif",
+      "fr": ["FR-003", "FR-004", "FR-005", "FR-009"],
+      "statesCovered": ["happy_path", "conflict_out_of_stock"],
+      "linksTo": ["W002", "W007", "W015", "OV04_D"]
+    },
+    {
+      "id": "W004",
+      "route": "/products/[slug]?phase=locked",
+      "module": "Storefront",
+      "name": "Detail Produk — Terkunci (Coming Soon / 403 Khusus VIP)",
+      "fr": ["FR-004"],
+      "statesCovered": ["auth_403_vip_required"],
+      "linksTo": ["W002", "W005", "W013", "W015", "OV04_D"]
+    },
+    {
+      "id": "W005",
+      "route": "/auth",
+      "module": "Auth",
+      "name": "Masuk & Daftar Akun (Username/No. WA + Password)",
+      "fr": ["FR-001"],
+      "statesCovered": ["happy_path", "validation_422", "conflict_409"],
+      "notes": "Tab Masuk & Daftar aktif; centang wa_promo_opt_in; tanpa Google OAuth",
+      "linksTo": ["W001", "W006"]
+    },
+    {
+      "id": "W006",
+      "route": "/auth/verify-wa",
+      "module": "Auth",
+      "name": "Verifikasi WA OTP & Lupa Password via WA",
+      "fr": ["FR-001"],
+      "statesCovered": ["happy_path", "validation_422", "rate_limit_429", "provider_502"],
+      "linksTo": ["W005", "W001", "W007"]
+    },
+    {
+      "id": "W007",
+      "route": "/cart",
+      "module": "Transaction",
+      "name": "Keranjang Belanja Lintas Perangkat & Progres EXP VIP",
+      "fr": ["FR-002", "FR-005"],
+      "statesCovered": ["happy_path", "empty_state", "conflict_stock_clamp"],
+      "linksTo": ["W002", "W003", "W008", "OV10_D"]
+    },
+    {
+      "id": "W008",
+      "route": "/checkout",
+      "module": "Transaction",
+      "name": "Checkout — Alamat, Ongkir Otomatis, Voucher & Metode Bayar",
+      "fr": ["FR-006", "FR-007"],
+      "statesCovered": ["happy_path", "validation_422", "auth_403_voucher_vip", "conflict_409_voucher", "provider_502_shipping"],
+      "notes": "Tanpa toggle dropship; mendukung QRIS & Virtual Account",
+      "linksTo": ["W007", "W009", "OV06_D", "OV10_D"]
+    },
+    {
+      "id": "W009",
+      "route": "/orders/[id]/pay",
+      "module": "Transaction",
+      "name": "Instruksi Pembayaran (QRIS / VA, Countdown & Self-Cancel)",
+      "fr": ["FR-007"],
+      "statesCovered": ["happy_path", "conflict_409_cancel", "provider_502_payment"],
+      "linksTo": ["W010", "W012", "OV07_D"]
+    },
+    {
+      "id": "W010",
+      "route": "/orders?group=active",
+      "module": "Orders",
+      "name": "Pesanan Saya — Tab Aktif (Pending, Diproses, Dikirim)",
+      "fr": ["FR-008"],
+      "statesCovered": ["happy_path", "empty_state"],
+      "linksTo": ["W009", "W011", "W012", "OV07_D", "OV08_D"]
+    },
+    {
+      "id": "W011",
+      "route": "/orders?group=history",
+      "module": "Orders",
+      "name": "Pesanan Saya — Tab Selesai & Tab Batal/Gagal (Ulangi Transaksi)",
+      "fr": ["FR-008"],
+      "statesCovered": ["happy_path", "empty_state"],
+      "linksTo": ["W010", "W012", "W007", "OV09_D"]
+    },
+    {
+      "id": "W012",
+      "route": "/orders/[id]",
+      "module": "Orders",
+      "name": "Detail Pesanan — Resi, Auto-Complete 3h+48j & Aksi",
+      "fr": ["FR-007", "FR-008", "FR-009"],
+      "statesCovered": ["happy_path", "shipped_auto_complete", "failed_reorder"],
+      "linksTo": ["W010", "W011", "OV07_D", "OV08_D", "OV09_D"]
+    },
+    {
+      "id": "W013",
+      "route": "/account",
+      "module": "Account",
+      "name": "Akun Saya — Profil, Tracker EXP VIP, Opt-In WA & Ganti Password",
+      "fr": ["FR-001", "FR-002"],
+      "statesCovered": ["happy_path", "validation_422"],
+      "linksTo": ["W014", "W010", "W015", "W005"]
+    },
+    {
+      "id": "W014",
+      "route": "/account/addresses",
+      "module": "Account",
+      "name": "Buku Alamat Pengiriman (Kecamatan & Kode Pos)",
+      "fr": ["FR-002"],
+      "statesCovered": ["happy_path", "empty_state"],
+      "linksTo": ["W013", "OV06_D"]
+    },
+    {
+      "id": "W015",
+      "route": "/faq",
+      "module": "Support",
+      "name": "Pusat Bantuan & FAQ Sederhana + Redirect WA Admin",
+      "fr": ["FR-009"],
+      "statesCovered": ["happy_path", "empty_state"],
+      "linksTo": ["W001", "W002", "W013"]
+    },
+    {
+      "id": "W016",
+      "route": "/notifications",
+      "module": "Support",
+      "name": "Pusat Notifikasi (Status Pesanan & Selamat Member VIP)",
+      "fr": ["FR-009", "FR-008"],
+      "statesCovered": ["happy_path", "empty_state"],
+      "linksTo": ["W001", "W012", "W013"]
+    },
+    {
+      "id": "W017",
+      "route": "/_states",
+      "module": "SystemStates",
+      "name": "Pustaka State Sistem (Skeleton, Empty, 403 VIP, 409 Stok, 502)",
+      "fr": ["FR-001", "FR-003", "FR-005", "FR-006", "FR-007"],
+      "statesCovered": ["loading_skeleton", "empty_state", "validation_422", "auth_401_403", "conflict_409", "server_500_502"],
+      "linksTo": ["W001", "W002", "W007", "W008"]
+    },
+    {
+      "id": "W018",
+      "route": "/admin",
+      "module": "Admin",
+      "name": "Admin — Dashboard Ringkasan Operasional & Stok Menipis",
+      "fr": ["FR-010"],
+      "statesCovered": ["happy_path"],
+      "linksTo": ["W019", "W020", "W021", "W022", "W023", "W024", "W025", "OV11_D", "OV14_D"]
+    },
+    {
+      "id": "W019",
+      "route": "/admin/products",
+      "module": "Admin",
+      "name": "Admin — Daftar Produk, Stok SKU & Status Jadwal Drop",
+      "fr": ["FR-011"],
+      "statesCovered": ["happy_path", "empty_state"],
+      "linksTo": ["W018", "W020"]
+    },
+    {
+      "id": "W020",
+      "route": "/admin/products/editor",
+      "module": "Admin",
+      "name": "Admin — Tambah/Edit Produk, Varian Harga Reg/VIP & Jadwal Rilis",
+      "fr": ["FR-011"],
+      "statesCovered": ["happy_path", "validation_422", "conflict_409_sku", "provider_502_upload"],
+      "linksTo": ["W019"]
+    },
+    {
+      "id": "W021",
+      "route": "/admin/orders",
+      "module": "Admin",
+      "name": "Admin — Manajemen Pesanan (Proses, Resi, Hold Auto-Complete, Batal)",
+      "fr": ["FR-013"],
+      "statesCovered": ["happy_path", "empty_state", "conflict_409_optimistic_lock"],
+      "linksTo": ["W018", "OV11_D"]
+    },
+    {
+      "id": "W022",
+      "route": "/admin/vouchers",
+      "module": "Admin",
+      "name": "Admin — Manajemen Voucher Berbasis Waktu & Tier (All/VIP)",
+      "fr": ["FR-012"],
+      "statesCovered": ["happy_path", "empty_state"],
+      "linksTo": ["W018", "OV13_D"]
+    },
+    {
+      "id": "W023",
+      "route": "/admin/customers",
+      "module": "Admin",
+      "name": "Admin — Pelanggan & WA (Cari No. WA, EXP, Override VIP, Export CSV)",
+      "fr": ["FR-014"],
+      "statesCovered": ["happy_path", "empty_state"],
+      "linksTo": ["W018", "OV12_D", "OV14_D"]
+    },
+    {
+      "id": "W024",
+      "route": "/admin/cms",
+      "module": "Admin",
+      "name": "Admin — Dynamic CMS (Banner Hero, Top-Bar, Panduan Ukuran & FAQ)",
+      "fr": ["FR-010"],
+      "statesCovered": ["happy_path", "empty_state"],
+      "linksTo": ["W018", "OV13_D"]
+    },
+    {
+      "id": "W025",
+      "route": "/admin/settings",
+      "module": "Admin",
+      "name": "Admin — Pengaturan Dinamis (Ambang VIP, 3h+48j, Retensi) & Audit Log",
+      "fr": ["FR-010", "FR-014"],
+      "statesCovered": ["happy_path", "validation_422"],
+      "linksTo": ["W018"]
+    }
+  ],
+  "mobileScreens": [
+    {
+      "id": "M001",
+      "route": "/",
+      "module": "Storefront",
+      "name": "Beranda Mobile (iOS Shell, Hero Drop, Kategori, Grid 2-Kolom, Voucher Strip)",
+      "fr": ["FR-003", "FR-004", "FR-009"],
+      "linksTo": ["M002", "M003", "M004", "M007", "M010", "M013", "M016", "OV01_M", "OV02_M", "OV05_M", "OV10_M"]
+    },
+    {
+      "id": "M002",
+      "route": "/catalog",
+      "module": "Storefront",
+      "name": "Katalog Produk Mobile & Chip Filter Aktif",
+      "fr": ["FR-003", "FR-004"],
+      "linksTo": ["M001", "M003", "M004", "M007", "OV01_M", "OV03_M", "OV05_M"]
+    },
+    {
+      "id": "M003",
+      "route": "/products/[slug]",
+      "module": "Storefront",
+      "name": "Detail Produk Mobile — Open & VIP Early Access Aktif",
+      "fr": ["FR-003", "FR-004", "FR-005", "FR-009"],
+      "linksTo": ["M002", "M007", "M015", "OV04_M"]
+    },
+    {
+      "id": "M004",
+      "route": "/products/[slug]?phase=locked",
+      "module": "Storefront",
+      "name": "Detail Produk Mobile — Terkunci (Coming Soon / Khusus VIP)",
+      "fr": ["FR-004"],
+      "linksTo": ["M002", "M005", "M013", "M015", "OV04_M"]
+    },
+    {
+      "id": "M005",
+      "route": "/auth",
+      "module": "Auth",
+      "name": "Masuk & Daftar Mobile (Username/No. WA + Password, Input 16px)",
+      "fr": ["FR-001"],
+      "linksTo": ["M001", "M006"]
+    },
+    {
+      "id": "M006",
+      "route": "/auth/verify-wa",
+      "module": "Auth",
+      "name": "Verifikasi WA OTP 6-Digit & Lupa Password via WA Mobile",
+      "fr": ["FR-001"],
+      "linksTo": ["M005", "M001", "M007"]
+    },
+    {
+      "id": "M007",
+      "route": "/cart",
+      "module": "Transaction",
+      "name": "Keranjang Mobile (Sinkron Lintas Perangkat & Progres EXP VIP)",
+      "fr": ["FR-002", "FR-005"],
+      "linksTo": ["M001", "M002", "M003", "M008", "OV10_M"]
+    },
+    {
+      "id": "M008",
+      "route": "/checkout",
+      "module": "Transaction",
+      "name": "Checkout Mobile (Alamat, Ongkir Otomatis, Voucher & QRIS/VA)",
+      "fr": ["FR-006", "FR-007"],
+      "linksTo": ["M007", "M009", "OV06_M", "OV10_M"]
+    },
+    {
+      "id": "M009",
+      "route": "/orders/[id]/pay",
+      "module": "Transaction",
+      "name": "Instruksi Bayar Mobile (QRIS / VA, Countdown & Self-Cancel)",
+      "fr": ["FR-007"],
+      "linksTo": ["M010", "M012", "OV07_M"]
+    },
+    {
+      "id": "M010",
+      "route": "/orders?group=active",
+      "module": "Orders",
+      "name": "Pesanan Saya Mobile — Tab Aktif (Pending, Diproses, Dikirim)",
+      "fr": ["FR-008"],
+      "linksTo": ["M001", "M002", "M009", "M011", "M012", "M013", "OV07_M", "OV08_M"]
+    },
+    {
+      "id": "M011",
+      "route": "/orders?group=history",
+      "module": "Orders",
+      "name": "Pesanan Saya Mobile — Tab Selesai & Batal/Gagal (Ulangi Transaksi)",
+      "fr": ["FR-008"],
+      "linksTo": ["M010", "M012", "M007", "OV09_M"]
+    },
+    {
+      "id": "M012",
+      "route": "/orders/[id]",
+      "module": "Orders",
+      "name": "Detail Pesanan Mobile (Resi, Auto-Complete 3h+48j & WA Admin)",
+      "fr": ["FR-007", "FR-008", "FR-009"],
+      "linksTo": ["M010", "M011", "OV07_M", "OV08_M", "OV09_M"]
+    },
+    {
+      "id": "M013",
+      "route": "/account",
+      "module": "Account",
+      "name": "Akun Saya Mobile (Profil, EXP VIP, Opt-In WA, Ganti Password, FAQ)",
+      "fr": ["FR-001", "FR-002", "FR-009"],
+      "linksTo": ["M001", "M002", "M010", "M014", "M015", "M005", "M018"]
+    },
+    {
+      "id": "M014",
+      "route": "/account/addresses",
+      "module": "Account",
+      "name": "Buku Alamat Pengiriman Mobile",
+      "fr": ["FR-002"],
+      "linksTo": ["M013", "OV06_M"]
+    },
+    {
+      "id": "M015",
+      "route": "/faq",
+      "module": "Support",
+      "name": "Pusat Bantuan & FAQ Sederhana Mobile + WA Admin",
+      "fr": ["FR-009"],
+      "linksTo": ["M001", "M013"]
+    },
+    {
+      "id": "M016",
+      "route": "/notifications",
+      "module": "Support",
+      "name": "Pusat Notifikasi Mobile (Transaksi & Upgrade VIP)",
+      "fr": ["FR-009", "FR-008"],
+      "linksTo": ["M001", "M012", "M013"]
+    },
+    {
+      "id": "M017",
+      "route": "/_states",
+      "module": "SystemStates",
+      "name": "Pustaka State Mobile (Skeleton, Empty Cart, 403/409/502)",
+      "fr": ["FR-001", "FR-003", "FR-005", "FR-006", "FR-007"],
+      "linksTo": ["M001", "M002", "M007"]
+    },
+    {
+      "id": "M018",
+      "route": "/admin/mobile",
+      "module": "Admin",
+      "name": "Admin Mobile Quick-Control (Order Masuk, Input Resi & Hold Toggle)",
+      "fr": ["FR-013"],
+      "linksTo": ["M013"]
+    }
+  ],
+  "standaloneOverlays": [
+    { "id": "OV01", "variants": ["OV01_D", "OV01_M"], "type": "sheet_or_modal", "name": "Pencarian Cepat & Riwayat Kata Kunci", "fr": ["FR-003"] },
+    { "id": "OV02", "variants": ["OV02_M"], "type": "bottom_sheet", "name": "Menu Cepat Mobile (Kategori, Rilis Mendatang, FAQ, WA Admin)", "fr": ["FR-003", "FR-009"] },
+    { "id": "OV03", "variants": ["OV03_D", "OV03_M"], "type": "bottom_sheet_or_drawer", "name": "Filter & Urutkan Katalog (Ukuran, Fase Drop, Stok)", "fr": ["FR-003", "FR-004"] },
+    { "id": "OV04", "variants": ["OV04_D", "OV04_M"], "type": "bottom_sheet_or_modal", "name": "Panduan Ukuran Anak (2T–14T)", "fr": ["FR-003"] },
+    { "id": "OV05", "variants": ["OV05_D", "OV05_M"], "type": "bottom_sheet_or_modal", "name": "Pilih Varian Cepat (Tambah ke Keranjang dari Kartu)", "fr": ["FR-003", "FR-005"] },
+    { "id": "OV06", "variants": ["OV06_D", "OV06_M"], "type": "bottom_sheet_or_modal", "name": "Form Tambah / Edit Alamat + Cari Kecamatan/Kode Pos", "fr": ["FR-002", "FR-006"] },
+    { "id": "OV07", "variants": ["OV07_D", "OV07_M"], "type": "bottom_sheet_or_modal", "name": "Konfirmasi Batalkan Pesanan (Self-Cancel Pending)", "fr": ["FR-007"] },
+    { "id": "OV08", "variants": ["OV08_D", "OV08_M"], "type": "bottom_sheet_or_modal", "name": "Konfirmasi Pesanan Diterima & Notifikasi Naik Member VIP", "fr": ["FR-008"] },
+    { "id": "OV09", "variants": ["OV09_D", "OV09_M"], "type": "bottom_sheet_or_modal", "name": "Ringkasan Ulangi Transaksi (Item Tersedia & SKU Habis)", "fr": ["FR-008"] },
+    { "id": "OV10", "variants": ["OV10_D", "OV10_M"], "type": "bottom_sheet_or_modal", "name": "Daftar Voucher Aktif (Umum & Khusus VIP)", "fr": ["FR-006"] },
+    { "id": "OV11", "variants": ["OV11_D"], "type": "drawer", "name": "Admin Drawer — Detail Order, Input Resi & Toggle Hold Auto-Complete", "fr": ["FR-013"] },
+    { "id": "OV12", "variants": ["OV12_D"], "type": "modal", "name": "Admin Modal — Override Promote/Demote Member VIP (Wajib Alasan)", "fr": ["FR-014"] },
+    { "id": "OV13", "variants": ["OV13_D"], "type": "modal", "name": "Admin Modal — Form Buat/Edit Voucher & Item FAQ", "fr": ["FR-010", "FR-012"] },
+    { "id": "OV14", "variants": ["OV14_D"], "type": "modal", "name": "Admin Modal — Export CSV Nomor WA Opt-In", "fr": ["FR-014"] }
+  ]
+}

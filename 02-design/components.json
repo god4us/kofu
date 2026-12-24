@@ -1,0 +1,121 @@
+{
+  "$schema": "autovibeuicraft/components/v1",
+  "projectId": "PRJ-02",
+  "projectName": "Kofu",
+  "version": "2.0.0",
+  "components": [
+    {
+      "id": "CMP-00",
+      "name": "Master Logo KOFU",
+      "variants": ["rose-badge-40px", "dark-on-light", "light-on-dark", "admin-lockup"],
+      "hygiene": "Transparent PNG/SVG, trimmed bounds, 0 solid box background"
+    },
+    {
+      "id": "CMP-01",
+      "name": "Navbar Desktop (1440px)",
+      "heightPx": 72,
+      "slots": ["announcement-topbar", "logo", "nav-link(Katalog)", "pill-search", "vip-pill", "notif-btn", "cart-btn-badge", "account-avatar"]
+    },
+    {
+      "id": "CMP-02",
+      "name": "Mobile Top App Bar (iOS Safe-Area)",
+      "specs": { "safeTopPx": 47, "barHeightPx": 56, "minTouchPx": 44, "position": "fixed-top", "constraints": "STRETCH" },
+      "variants": ["home-greeting-vip", "inner-back-title-actions", "auth-curved-rose-header"]
+    },
+    {
+      "id": "CMP-03",
+      "name": "Frosted Glass Bubble Bottom Navigation (Mobile)",
+      "specs": { "safeBottomPx": 34, "pillHeightPx": 60, "bg": "rgba(255,255,255,0.65)", "backdropBlur": 24, "minTouchPx": 44, "position": "fixed-bottom" },
+      "items": ["Beranda", "Katalog", "Pesanan", "Akun"]
+    },
+    {
+      "id": "CMP-04",
+      "name": "Sticky Bottom Action Bar (Mobile PDP / Cart / Checkout)",
+      "specs": { "safeBottomPx": 34, "minTouchPx": 48, "shadow": "stickyBar", "position": "fixed-bottom" },
+      "variants": ["price-plus-cta", "single-full-cta", "dual-cta-shipped"]
+    },
+    {
+      "id": "CMP-05",
+      "name": "Footer Minimalis Hover-Expand (2 Ikon Bulat)",
+      "specs": { "desktopHeightPx": 76, "mobileHeightPx": 72, "bg": "#FFFFFF", "borderTop": "1px #ECE8E6", "iconBtnSizePx": 44, "gapPx": 10 },
+      "slots": ["logo-kofu-small", "copyright-2026-kofu", "faq-circle-icon-btn", "wa-admin-circle-icon-btn"],
+      "variants": ["desktop-default", "mobile-default", "action-faq-hover-expanded", "action-wa-hover-expanded"],
+      "removedLinks": ["Panduan Ukuran", "Status Pesanan"]
+    },
+    {
+      "id": "CMP-06",
+      "name": "Button (Apple HIG)",
+      "specs": { "minHeightPx": 44, "minTouchGapPx": 8, "radius": "pill-or-12px", "minFontPx": 12 },
+      "variants": ["primary-rosewood", "secondary-outline", "soft-rose", "whatsapp-forest", "ghost-danger", "icon-circle-44", "disabled"]
+    },
+    {
+      "id": "CMP-07",
+      "name": "Text Input, Select & 6-Digit OTP Box",
+      "specs": { "mobileFontSizePx": 16, "minHeightPx": 48, "radius": 12, "border": "#8F888B" },
+      "variants": ["default", "focus-rosewood", "error-422-inline", "password-toggle", "search-pill", "otp-6-box"]
+    },
+    {
+      "id": "CMP-08",
+      "name": "iOS Bottom Sheet & Desktop Modal/Drawer Container",
+      "specs": { "topRadiusPx": 20, "dragHandle": true, "noStaticBackdrop": true },
+      "variants": ["mobile-bottom-sheet", "desktop-modal-md", "admin-right-drawer"]
+    },
+    {
+      "id": "CMP-09",
+      "name": "Editorial Hero Banner & Countdown Timer",
+      "specs": { "bg": "#F5EAEB", "radius": 16, "numericVariant": "tabular-nums" },
+      "variants": ["desktop-hero", "mobile-hero", "countdown-chip-vip", "countdown-chip-coming-soon"]
+    },
+    {
+      "id": "CMP-10",
+      "name": "Product Card (Borderless Fashion Editorial — No Heart / No Rating)",
+      "specs": { "imageAspectRatio": "3:4", "imageBg": "#F7F5F3", "imageRadiusPx": 10, "outerBorder": "none", "quickAddBtn": "circle-40px-bottom-right-touch-44", "minFontPx": 12 },
+      "variants": ["open-regular", "open-vip-price", "vip-early-access-unlocked", "coming-soon-locked", "out-of-stock", "skeleton"]
+    },
+    {
+      "id": "CMP-11",
+      "name": "Variant Swatch & Size Chip Selector",
+      "specs": { "minTouchPx": 44, "gapPx": 8 },
+      "variants": ["color-swatch-active", "size-chip-default", "size-chip-active-rosewood", "size-chip-out-of-stock", "qty-stepper"]
+    },
+    {
+      "id": "CMP-12",
+      "name": "Member VIP Badge & EXP Progress Card",
+      "specs": { "bg": "#F8F3EA", "border": "#E5D4B7", "text": "#755223", "numericVariant": "tabular-nums" },
+      "variants": ["badge-champagne", "exp-progress-card-member", "exp-achieved-card-vip"]
+    },
+    {
+      "id": "CMP-13",
+      "name": "Voucher Strip & Voucher Card",
+      "variants": ["home-blush-strip", "voucher-all-members", "voucher-vip-only", "applied-tag", "error-403-409"]
+    },
+    {
+      "id": "CMP-14",
+      "name": "Order Status Pill & Order Card",
+      "specs": { "minFontPx": 12, "numericVariant": "tabular-nums" },
+      "variants": ["pending-payment", "paid", "processed", "shipped-resi-autocomplete", "completed-exp", "cancelled-expired-reorder"]
+    },
+    {
+      "id": "CMP-15",
+      "name": "FAQ Accordion Item & WA Admin Support Card",
+      "variants": ["accordion-collapsed", "accordion-expanded", "wa-admin-cta-card"]
+    },
+    {
+      "id": "CMP-16",
+      "name": "Feedback Banner, Toast & Empty/Error State Block",
+      "variants": ["empty-state", "toast-stock-clamp", "banner-403-vip", "banner-409-conflict", "banner-502-retry"]
+    },
+    {
+      "id": "CMP-17",
+      "name": "Admin Shell (Sidebar 248px + Header)",
+      "specs": { "sidebarWidthPx": 248, "minFontPx": 12, "minTouchPx": 44 },
+      "navItems": ["Dashboard", "Produk & Drop", "Pesanan", "Voucher", "Pelanggan & WA", "CMS & FAQ", "Pengaturan & Audit"]
+    },
+    {
+      "id": "CMP-18",
+      "name": "Admin KPI Card & Data Table Row",
+      "specs": { "minFontPx": 12, "numericVariant": "tabular-nums", "fullWidthNoClip": true },
+      "variants": ["kpi-metric-card", "order-row-with-hold-badge", "customer-wa-row", "product-sku-row", "audit-log-row"]
+    }
+  ]
+}

@@ -272,6 +272,8 @@ Seluruh Primary Key menggunakan `UUID` (`gen_random_uuid()`), timestamp mengguna
 * **`ADR-003` (DB Access):** Memilih **`pgx/v5` + `sqlc`** dibanding GORM demi transparansi SQL `FOR UPDATE` & `SKIP LOCKED`.
 * **`ADR-004` (Locking):** Memilih **PostgreSQL Row-Level Lock** dibanding Redis Redlock di v1 untuk menekan biaya & kompleksitas infrastruktur.
 * **`ADR-005` (Auth & Order Retention):** Memilih **Auth fokus WA OTP (tanpa Google OAuth v1)** + **Ulangi Transaksi & Cleanup Worker 30 hari** untuk order gagal.
+* **`ADR-D01` (Storefront Navigation & 3-Row Merchandising):** Navbar Desktop disederhanakan menjadi Logo `KOFU` + `Katalog` (tanpa menu `Beranda`/`Rilis Baru`/`FAQ`); beranda menata 3 baris terkurasi (*Rilis Baru & Akses Awal VIP*, *Produk Terfavorit*, *Cuci Gudang · Diskon Spesial*).
+* **`ADR-D02` (Minimalist Hover-Expand Footer):** Footer hanya menampilkan Logo + 2 tombol ikon bulat *hover-expand* (`Pusat FAQ` & `Chat Admin WA`); *Panduan Ukuran* tampil eksklusif per produk pada PDP (karena *size chart* berbeda tiap potongan baju) dan *Status Pesanan* diakses dari menu Akun/Pesanan.
 
 ---
 
@@ -292,20 +294,20 @@ Seluruh Primary Key menggunakan `UUID` (`gen_random_uuid()`), timestamp mengguna
 
 | ID `FR` | ID `BR` | Screen *(S2)* | Endpoint API Utama | Tabel DB | File FE & BE *(D5)* | TC QA *(Q4)* | Langkah Tracking Error |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `FR-001` | `BR-001`, `BR-002` | *TBD* | `POST /auth/register`, `verify-wa-otp`, `resend-otp`, `login`, `forgot-password`, `reset-password`, `refresh`, `logout` | `users`, `wa_otps`, `refresh_tokens` | *TBD* | *TBD* | Cek `request_id` → `WhatsAppAdapter` → `wa_otps`. |
-| `FR-002` | `BR-001`, `BR-005`, `BR-006` | *TBD* | `GET/PATCH /me`, `PATCH /me/password`, `CRUD /me/addresses` | `users`, `user_addresses`, `app_settings` | *TBD* | *TBD* | Cek `lifetime_spend` vs `vip_threshold_amount`. |
-| `FR-003` | `BR-003`, `BR-004` | *TBD* | `GET /storefront/home`, `/products`, `/products/{slug}` | `categories`, `products`, `product_variants`, `size_guides`, `cms_banners` | *TBD* | *TBD* | Cek role JWT & `is_active`. |
-| `FR-004` | `BR-004` | *TBD* | `GET /products*`, `POST /cart/items` | `products` | *TBD* | *TBD* | Bandingkan `NOW()` UTC vs jadwal drop. |
-| `FR-005` | `BR-003`, `BR-007`, `BR-012` | *TBD* | `GET /cart`, `CRUD /cart/items`, `POST /cart/merge` | `carts`, `cart_items`, `product_variants` | *TBD* | *TBD* | Cek log *clamp* stok & role non-Admin. |
-| `FR-006` | `BR-004`, `BR-008`, `BR-009`, `BR-012` | *TBD* | `GET /shipping/destinations`, `POST /shipping/rates`, `POST /vouchers/validate` | `shipping_rate_cache`, `vouchers`, `user_addresses` | *TBD* | *TBD* | Cek cache hit/miss & rentang waktu voucher. |
-| `FR-007` | `BR-009`, `BR-010`, `BR-012` | *TBD* | `POST /orders`, `cancel`, `sync-payment`, `POST /webhooks/payments/{provider}` | `orders`, `order_items`, `payments`, `idempotency_keys` | *TBD* | *TBD* | Cek `payments.raw_webhook_json` & signature. |
-| `FR-008` | `BR-005`, `BR-006`, `BR-010`, `BR-011` | *TBD* | `GET /orders`, `/orders/{id}`, `POST /reorder`, `/complete` | `orders`, `users`, `tier_histories`, `notifications` | *TBD* | *TBD* | Cek `auto_complete_at`, `is_auto_complete_held`, `tier_histories`. |
-| `FR-009` | `BR-012` | *TBD* | `GET /faqs`, `GET /notifications`, `PATCH /notifications/{id}/read` | `cms_faqs`, `notifications`, `app_settings` | *TBD* | *TBD* | Cek `cms_faqs.is_active` & `cs_wa_number`. |
-| `FR-010` | `BR-005`, `BR-006`, `BR-010`, `BR-011` | *TBD* | `GET /admin/dashboard`, `CRUD /admin/cms/banners`, `/faqs`, `/categories`, `/size-guides`, `GET/PATCH /admin/settings` | `cms_banners`, `cms_faqs`, `categories`, `size_guides`, `app_settings`, `audit_logs` | *TBD* | *TBD* | Cek `audit_logs` & revalidasi cache. |
-| `FR-011` | `BR-003`, `BR-004` | *TBD* | `CRUD /admin/products`, `POST /admin/uploads/image` | `products`, `product_variants`, `product_images` | *TBD* | *TBD* | Cek constraint harga/jadwal & `StorageAdapter`. |
-| `FR-012` | `BR-008` | *TBD* | `CRUD /admin/vouchers` | `vouchers`, `audit_logs` | *TBD* | *TBD* | Cek duplikasi `UPPER(code)`. |
-| `FR-013` | `BR-010`, `BR-011` | *TBD* | `GET /admin/orders`, `PATCH /process`, `/ship`, `/hold`, `/complete`, `/cancel` | `orders`, `product_variants`, `audit_logs` | *TBD* | *TBD* | Cek `orders.version` & `auto_complete_at`. |
-| `FR-014` | `BR-001`, `BR-005`, `BR-006` | *TBD* | `GET /admin/customers`, `PATCH /tier`, `GET /export-wa`, `GET /admin/audit-logs` | `users`, `tier_histories`, `audit_logs` | *TBD* | *TBD* | Cek normalisasi WA & log `EXPORT_WA_CSV`. |
+| `FR-001` | `BR-001`, `BR-002` | `W005, W006, W013, M005, M006, M013` | `POST /auth/register`, `verify-wa-otp`, `resend-otp`, `login`, `forgot-password`, `reset-password`, `refresh`, `logout` | `users`, `wa_otps`, `refresh_tokens` | *TBD* | *TBD* | Cek `request_id` → `WhatsAppAdapter` → `wa_otps`. |
+| `FR-002` | `BR-001`, `BR-005`, `BR-006` | `W007, W013, W014, OV06_D, M007, M013, M014, OV06_M` | `GET/PATCH /me`, `PATCH /me/password`, `CRUD /me/addresses` | `users`, `user_addresses`, `app_settings` | *TBD* | *TBD* | Cek `lifetime_spend` vs `vip_threshold_amount`. |
+| `FR-003` | `BR-003`, `BR-004` | `W001, W002, W003, OV01_D, OV03_D, OV04_D, OV05_D, P000a–c, M001, M002, M003, OV01_M, OV02_M, OV03_M, OV04_M, OV05_M` | `GET /storefront/home`, `/products`, `/products/{slug}` | `categories`, `products`, `product_variants`, `size_guides`, `cms_banners` | *TBD* | *TBD* | Cek role JWT & `is_active`. |
+| `FR-004` | `BR-004` | `W001, W002, W003, W004, OV03_D, M001, M002, M003, M004, OV03_M` | `GET /products*`, `POST /cart/items` | `products` | *TBD* | *TBD* | Bandingkan `NOW()` UTC vs jadwal drop. |
+| `FR-005` | `BR-003`, `BR-007`, `BR-012` | `W003, W007, W017, OV05_D, M003, M007, M017, OV05_M` | `GET /cart`, `CRUD /cart/items`, `POST /cart/merge` | `carts`, `cart_items`, `product_variants` | *TBD* | *TBD* | Cek log *clamp* stok & role non-Admin. |
+| `FR-006` | `BR-004`, `BR-008`, `BR-009`, `BR-012` | `W008, W017, OV06_D, OV10_D, M008, M017, OV06_M, OV10_M` | `GET /shipping/destinations`, `POST /shipping/rates`, `POST /vouchers/validate` | `shipping_rate_cache`, `vouchers`, `user_addresses` | *TBD* | *TBD* | Cek cache hit/miss & rentang waktu voucher. |
+| `FR-007` | `BR-009`, `BR-010`, `BR-012` | `W008, W009, W012, W017, OV07_D, M008, M009, M012, M017, OV07_M` | `POST /orders`, `cancel`, `sync-payment`, `POST /webhooks/payments/{provider}` | `orders`, `order_items`, `payments`, `idempotency_keys` | *TBD* | *TBD* | Cek `payments.raw_webhook_json` & signature. |
+| `FR-008` | `BR-005`, `BR-006`, `BR-010`, `BR-011` | `W010, W011, W012, W016, OV08_D, OV09_D, M010, M011, M012, M016, OV08_M, OV09_M` | `GET /orders`, `/orders/{id}`, `POST /reorder`, `/complete` | `orders`, `users`, `tier_histories`, `notifications` | *TBD* | *TBD* | Cek `auto_complete_at`, `is_auto_complete_held`, `tier_histories`. |
+| `FR-009` | `BR-012` | `W001, W003, W012, W015, W016, M001, M003, M012, M015, M016, OV02_M` | `GET /faqs`, `GET /notifications`, `PATCH /notifications/{id}/read` | `cms_faqs`, `notifications`, `app_settings` | *TBD* | *TBD* | Cek `cms_faqs.is_active` & `cs_wa_number`. |
+| `FR-010` | `BR-005`, `BR-006`, `BR-010`, `BR-011` | `W018, W024, W025, OV13_D` | `GET /admin/dashboard`, `CRUD /admin/cms/banners`, `/faqs`, `/categories`, `/size-guides`, `GET/PATCH /admin/settings` | `cms_banners`, `cms_faqs`, `categories`, `size_guides`, `app_settings`, `audit_logs` | *TBD* | *TBD* | Cek `audit_logs` & revalidasi cache. |
+| `FR-011` | `BR-003`, `BR-004` | `W019, W020` | `CRUD /admin/products`, `POST /admin/uploads/image` | `products`, `product_variants`, `product_images` | *TBD* | *TBD* | Cek constraint harga/jadwal & `StorageAdapter`. |
+| `FR-012` | `BR-008` | `W022, OV13_D` | `CRUD /admin/vouchers` | `vouchers`, `audit_logs` | *TBD* | *TBD* | Cek duplikasi `UPPER(code)`. |
+| `FR-013` | `BR-010`, `BR-011` | `W021, OV11_D, M018` | `GET /admin/orders`, `PATCH /process`, `/ship`, `/hold`, `/complete`, `/cancel` | `orders`, `product_variants`, `audit_logs` | *TBD* | *TBD* | Cek `orders.version` & `auto_complete_at`. |
+| `FR-014` | `BR-001`, `BR-005`, `BR-006` | `W023, W025, OV12_D, OV14_D` | `GET /admin/customers`, `PATCH /tier`, `GET /export-wa`, `GET /admin/audit-logs` | `users`, `tier_histories`, `audit_logs` | *TBD* | *TBD* | Cek normalisasi WA & log `EXPORT_WA_CSV`. |
 
 ### Troubleshooting Runbook Awal
 * **Sudah bayar tapi masih `PENDING_PAYMENT`:** Cek log webhook & `MIDTRANS_SERVER_KEY`, lalu jalankan `POST /orders/{id}/sync-payment`.
