@@ -7,11 +7,26 @@ Platform D2C pakaian anak *mobile-first* yang menggabungkan *editorial storefron
 
 ---
 
-## Stack Target Produksi
-- **Frontend:** Next.js (App Router, TypeScript, Tailwind CSS)
-- **Backend API & Worker:** Go (`chi`, `pgx/v5`, `sqlc`, Goroutine Scheduler)
-- **Database & Storage:** PostgreSQL 16 + Cloudflare R2 / AWS S3 (`StorageAdapter`)
-- **Integrasi Eksternal (Pluggable Adapters):** Midtrans (QRIS/VA + Webhook), RajaOngkir Starter (Cache 60 menit), WhatsApp OTP Gateway
+## Live Demo & Production Deployment
+- **Live Web App (Storefront & Admin):** `https://kofukids.vercel.app`
+- **Live API Healthcheck:** `https://kofu.up.railway.app/readyz`
+
+### Akun Demo Publik (Penguji / Perekrut)
+Sandi seluruh akun demo: **`Kofu1234`** · OTP WhatsApp simulasi: **`123456`**
+
+| Peran | Username | Nomor WhatsApp | Rute |
+| :--- | :--- | :--- | :--- |
+| **Member VIP** | `bunda_rina` | `6281234567890` | `/` |
+| **Member Reguler** | `ibu_sari` | `6281298765432` | `/` |
+| **Web Admin** | `admin_kofu` | `6281100000001` | `/admin` |
+
+---
+
+## Stack & Arsitektur Cloud Produksi
+- **Frontend (Vercel):** Next.js 15 (App Router, TypeScript, Tailwind CSS)
+- **Backend API & Worker (Railway):** Go (`chi`, `pgx/v5`, `sqlc`, Goroutine Scheduler, Docker `alpine:3.21`)
+- **Database & Storage (Supabase):** PostgreSQL 16 (Pooler mode `cache_describe`) + S3 Storage bucket `kofu-media`
+- **Integrasi Eksternal (Pluggable Adapters):** Midtrans Sandbox (QRIS/VA + Webhook SHA-512), RajaOngkir Starter (Cache 60 menit), WhatsApp OTP Gateway
 
 ---
 
@@ -34,6 +49,21 @@ Platform D2C pakaian anak *mobile-first* yang menggabungkan *editorial storefron
 | **Text Styles & Tipografi** | **`13` styles** · `Plus Jakarta Sans` (`0` missing fonts · lantai **`>= 12px`**) |
 | **Prototype Zero Dead-End (`02A` & `02B`)** | **`579` interaksi live** (`420` Desktop + `159` Mobile) · `0` broken · `0` cross-page · `0` orphan |
 | **Embedded Images** | **`101` images** *(aset produk, logo transparan & capture showcase)* |
+
+---
+
+## Metrik QA & Release Readiness (`04-qa/qa-report.md`)
+- **Verdict Rilis:** **`GO — APPROVED FOR RELEASE`** (`v5.0-live`)
+- **Status Defect (`04-qa/bug-log.md`):** **`10 CLOSED (VERIFIED)`** · **`0 OPEN`** (`0 P0`, `0 P1`, `0 P2`, `0 P3`)
+
+| Pilar QA | Hasil |
+| :--- | :--- |
+| **Q1A — Functional E2E Live** | **`40/40 PASS`**, `0 FAIL`, `0 HTTP 500` |
+| **Q1B — iOS Safari & Responsive Audit** | **`80/80 PASS`** (`20` rute × `4` viewport, `0` overflow/font/input/touch/image/console error) |
+| **Q2A — Apache JMeter 5.5 Load Test** | **`2.505` sample**, **`0` HTTP `5xx`**, Read `p95 = 1–3ms`, `POST /orders p95 = 8.90ms`, **`234.6 req/s`** |
+| **Q2B — Race Condition & DB Invariants** | **`4/4 PASS`**, `negative_stock_rows=0`, `duplicate_idem=0`, `orphan_order_items=0` |
+| **Q3A/B/C — Security & Prod Guards** | **`24/24 PASS`**, `0` static sinks, **`Q3C_OVERALL=PASS`** |
+| **Build, Lint & Automated Tests** | Go `vet=0`, `build=0`, `test` PASS (`0` SKIP); FE `eslint=0`, `next build=0` (`27/27` halaman) |
 
 ---
 
