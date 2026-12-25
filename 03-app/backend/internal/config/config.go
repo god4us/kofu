@@ -66,12 +66,25 @@ func Load() (*Config, error) {
 
 	accessSecret := getEnv("JWT_ACCESS_SECRET", "dev-only-access-secret-minimum-32-characters-kofu")
 	refreshSecret := getEnv("JWT_REFRESH_SECRET", "dev-only-refresh-secret-minimum-32-characters-kofu")
+	corsOrigins := splitCSV(getEnv("CORS_ALLOWED_ORIGINS", "http://localhost:3000"))
+	paymentProvider := strings.ToLower(getEnv("PAYMENT_PROVIDER", "mock"))
 	if appEnv == "production" {
 		if len(accessSecret) < 32 || strings.Contains(accessSecret, "CHANGE_ME") {
 			return nil, fmt.Errorf("JWT_ACCESS_SECRET produksi minimal 32 karakter dan tidak boleh memakai placeholder")
 		}
 		if len(refreshSecret) < 32 || strings.Contains(refreshSecret, "CHANGE_ME") {
 			return nil, fmt.Errorf("JWT_REFRESH_SECRET produksi minimal 32 karakter dan tidak boleh memakai placeholder")
+		}
+		if len(corsOrigins) == 0 {
+			return nil, fmt.Errorf("CORS_ALLOWED_ORIGINS produksi wajib diisi secara eksplisit")
+		}
+		for _, origin := range corsOrigins {
+			if origin == "*" || strings.Contains(origin, "*") {
+				return nil, fmt.Errorf("CORS_ALLOWED_ORIGINS produksi dilarang menggunakan wildcard '*'")
+			}
+		}
+		if paymentProvider == "mock" {
+			return nil, fmt.Errorf("PAYMENT_PROVIDER produksi tidak boleh menggunakan mode 'mock'")
 		}
 	}
 
@@ -84,7 +97,7 @@ func Load() (*Config, error) {
 	return &Config{
 		AppEnv:              appEnv,
 		Port:                port,
-		CORSAllowedOrigins:  splitCSV(getEnv("CORS_ALLOWED_ORIGINS", "http://localhost:3000")),
+		CORSAllowedOrigins:  corsOrigins,
 		TrustedProxies:      splitCSV(getEnv("TRUSTED_PROXIES", "127.0.0.1,::1")),
 		DatabaseURL:         dbURL,
 		DBMaxConns:          maxConns,
@@ -102,7 +115,7 @@ func Load() (*Config, error) {
 		WAProvider:           strings.ToLower(getEnv("WA_PROVIDER", "mock")),
 		WAAPIURL:             strings.TrimSpace(os.Getenv("WA_API_URL")),
 		WAAPIKey:             strings.TrimSpace(os.Getenv("WA_API_KEY")),
-		PaymentProvider:      strings.ToLower(getEnv("PAYMENT_PROVIDER", "mock")),
+		PaymentProvider:      paymentProvider,
 		MidtransIsProduction: getEnvBool("MIDTRANS_IS_PRODUCTION", false),
 		MidtransServerKey:    strings.TrimSpace(os.Getenv("MIDTRANS_SERVER_KEY")),
 		MidtransClientKey:    strings.TrimSpace(os.Getenv("MIDTRANS_CLIENT_KEY")),

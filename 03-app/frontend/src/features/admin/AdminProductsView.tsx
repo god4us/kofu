@@ -112,7 +112,7 @@ export function AdminProductsView() {
           </p>
         </div>
 
-        <Link href="/admin/products/editor">
+        <Link href="/admin/products/editor" className="inline-flex items-center min-h-[44px]">
           <Button variant="primary" size="lg">
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Tambah Produk</span>
@@ -327,6 +327,7 @@ export function AdminProductsView() {
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <Link
                           href={`/admin/products/editor?id=${encodeURIComponent(product.id)}`}
+                          className="inline-flex items-center justify-center min-h-[44px] min-w-[44px]"
                         >
                           <Button variant="secondary">
                             <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />

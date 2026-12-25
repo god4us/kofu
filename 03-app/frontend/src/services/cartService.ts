@@ -199,6 +199,10 @@ export function subscribeCartChange(callback: () => void): () => void {
 }
 
 export const cartService = {
+  getLocalGuestCart(): CartSummary {
+    return buildCartSummaryFromStored("GUEST", readStoredCartByKey(MOCK_GUEST_CART_STORAGE_KEY));
+  },
+
   async getCart(): Promise<CartSummary> {
     if (isMockModeEnabled()) {
       const { role } = getStoredMockSession();
@@ -466,9 +470,14 @@ export const cartService = {
     });
     clearStoredCartByKey(MOCK_GUEST_CART_STORAGE_KEY);
     const raw = (response.data ?? {}) as Record<string, unknown>;
-    const clampedMessages = Array.isArray(raw.clamped_messages)
-      ? raw.clamped_messages.filter((m): m is string => typeof m === "string")
-      : [];
+    const rawMessages = Array.isArray(raw.warnings) && raw.warnings.length > 0
+      ? raw.warnings
+      : Array.isArray(raw.clamped_messages)
+        ? raw.clamped_messages
+        : [];
+    const clampedMessages = rawMessages.filter(
+      (m): m is string => typeof m === "string",
+    );
     return CartMergeResponseSchema.parse({
       cart: mapLiveCart(response.data),
       clamped_messages: clampedMessages,

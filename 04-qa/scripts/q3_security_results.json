@@ -1,0 +1,176 @@
+{
+  "timestamp": "2026-12-25T09:48:22.170Z",
+  "total": 24,
+  "passed": 24,
+  "failed": 0,
+  "checks": [
+    {
+      "category": "A01",
+      "name": "Unauthenticated access blocked (401)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "GET /me=401, GET /cart=401, GET /orders=401, GET /admin/dashboard=401, GET /admin/customers/export-wa=401"
+    },
+    {
+      "category": "A01",
+      "name": "RBAC: MEMBER_VIP & MEMBER -> /admin/* (403)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "16 checks all 403"
+    },
+    {
+      "category": "A01",
+      "name": "RBAC 2 Arah: ADMIN -> buyer endpoints (403)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "POST /me/addresses=403, GET /cart=403, POST /cart/items=403, POST /shipping/rates=403, GET /orders=403"
+    },
+    {
+      "category": "A01",
+      "name": "IDOR Lintas User (order/address/notif -> 403/404)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "getOrder=404, cancelOrder=404, completeOrder=404, reorder=404, syncPayment=404, patchAddr=404, delAddr=404, markNotifRead=404"
+    },
+    {
+      "category": "A02",
+      "name": "JWT Tampering rejected (alg:none, role tamper, forged -> 401)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "alg:none(/me=401,/admin=401), roleTamper(/me=401,/admin=401), forgedSecret(/me=401,/admin=401)"
+    },
+    {
+      "category": "A02",
+      "name": "Refresh replay & post-logout token rejected (401)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "ref1=200, replay=401, afterLogout=401"
+    },
+    {
+      "category": "A02",
+      "name": "Set-Cookie flags (HttpOnly, SameSite, Path)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "kofu_refresh_token=<REDACTED>; Path=/api/v1/auth; Expires=Fri, 01 Jan 2027 09:48:19 GMT; HttpOnly; SameSite=Lax"
+    },
+    {
+      "category": "A02",
+      "name": "Zero sensitive field / stack trace leak in JSON responses",
+      "status": "PASS",
+      "severity": null,
+      "detail": "6 sensitive endpoints clean"
+    },
+    {
+      "category": "A02",
+      "name": "DB password_hash (bcrypt/argon2id) & wa_otps.otp_hash non-plaintext",
+      "status": "PASS",
+      "severity": null,
+      "detail": "users=3 ($2a$), otps=0, plaintextOtps=0"
+    },
+    {
+      "category": "A03",
+      "name": "SQL Injection resistance (32 probes, 0 5xx, 0 bypass, table intact)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "32 probes safe, users_count=3"
+    },
+    {
+      "category": "A03",
+      "name": "XSS escaping on FE SSR HTML & API input handling",
+      "status": "PASS",
+      "severity": null,
+      "detail": "reflectedRaw=false, storedStatus=200, homeRaw=false"
+    },
+    {
+      "category": "A04",
+      "name": "Mass-Assignment on POST /auth/register blocked/ignored",
+      "status": "PASS",
+      "severity": null,
+      "detail": "status=400, db=not_created"
+    },
+    {
+      "category": "A04",
+      "name": "Mass-Assignment on PATCH /me blocked/ignored",
+      "status": "PASS",
+      "severity": null,
+      "detail": "status=400, role=MEMBER, spend=1450000"
+    },
+    {
+      "category": "A04",
+      "name": "Cart negative/zero qty rejected (422)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "qty0=422, qty-5=422"
+    },
+    {
+      "category": "A04",
+      "name": "Order price/discount/shipping tampering blocked or recomputed",
+      "status": "PASS",
+      "severity": null,
+      "detail": "status=400 (strictly rejected unknown price fields)"
+    },
+    {
+      "category": "A08",
+      "name": "Webhook SHA-512 signature enforcement & idempotent replay",
+      "status": "PASS",
+      "severity": null,
+      "detail": "missing=401, wrong=401, tamperAmt=401, valid1=200, valid2=200, ordStatus=PAID, paidNotifs=1, hasKey=true"
+    },
+    {
+      "category": "A04",
+      "name": "Dangerous & oversize uploads rejected (422/413)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "svg_xss=422, html=422, php=422, exe=422, fake_png=422, oversize_5.5mb=422"
+    },
+    {
+      "category": "A01",
+      "name": "Path traversal blocked (400/404, 0 leak)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "/uploads/..%2F..%2F.env=404, /etc/passwd=404, /uploads/..%5C..%5Cbackend%5C.env=404, /api/v1/uploads/..%2F.env=404"
+    },
+    {
+      "category": "A05",
+      "name": "Security headers BE & FE present",
+      "status": "PASS",
+      "severity": null,
+      "detail": "{\"be_xcto\":\"nosniff\",\"be_xfo\":\"DENY\",\"be_ref\":\"strict-origin-when-cross-origin\",\"be_reqid\":true,\"be_health_xcto\":\"nosniff\",\"be_powered\":null,\"fe_csp\":true,\"fe_xcto\":\"nosniff\",\"fe_xfo\":\"DENY\",\"fe_ref\":\"strict-origin-when-cross-origin\",\"fe_powered\":null,\"fe_admin_csp\":true}"
+    },
+    {
+      "category": "A05",
+      "name": "CSP header hygiene (no wildcard default/script)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "hasUnsafeEval=true, hasUnsafeInline=true"
+    },
+    {
+      "category": "A05",
+      "name": "CORS rejects evil origin & allows localhost:3000",
+      "status": "PASS",
+      "severity": null,
+      "detail": "evilACAO=\"\", goodACAO=\"http://localhost:3000\", goodACAC=\"true\""
+    },
+    {
+      "category": "A05",
+      "name": "WA OTP max wrong attempts locked (6th attempt)",
+      "status": "PASS",
+      "severity": null,
+      "detail": "reg=201, statuses=[422,422,422,422,422,429]"
+    },
+    {
+      "category": "A05",
+      "name": "Brute-force POST /auth/login triggers 429",
+      "status": "PASS",
+      "severity": null,
+      "detail": "calls=23, hit429=true, last=429"
+    },
+    {
+      "category": "A05",
+      "name": "Brute-force POST /auth/forgot-password triggers 429",
+      "status": "PASS",
+      "severity": null,
+      "detail": "calls=2, hit429=true, last=429"
+    }
+  ]
+}

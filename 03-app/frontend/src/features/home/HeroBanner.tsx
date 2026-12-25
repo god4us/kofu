@@ -198,6 +198,7 @@ export function HeroBanner({ banners }: HeroBannerProps) {
                           alt={banner.title}
                           fill
                           priority={idx === 0}
+                          loading={idx === 0 ? undefined : "eager"}
                           sizes="(max-width: 767px) 0px, 50vw"
                           className="hidden md:block object-cover object-top"
                           unoptimized={
@@ -212,6 +213,7 @@ export function HeroBanner({ banners }: HeroBannerProps) {
                           alt={banner.title}
                           fill
                           priority={idx === 0}
+                          loading={idx === 0 ? undefined : "eager"}
                           sizes="(max-width: 767px) 100vw, 0px"
                           className="md:hidden object-cover object-center"
                           unoptimized={
@@ -264,7 +266,7 @@ export function HeroBanner({ banners }: HeroBannerProps) {
                     aria-selected={active}
                     aria-label={`Tampilkan slide ${idx + 1} dari ${count}`}
                     onClick={() => goToIndex(idx)}
-                    className="inline-flex min-h-[44px] min-w-[36px] items-center justify-center px-1 cursor-pointer"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1 cursor-pointer"
                   >
                     <span
                       className={[

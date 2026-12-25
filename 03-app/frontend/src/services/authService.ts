@@ -1,7 +1,9 @@
 import {
   clearAccessToken,
+  clearSessionMarker,
   httpClient,
   HttpClientError,
+  markSessionActive,
   setAccessToken,
 } from "@/lib/httpClient";
 import { normalizeWaNumber } from "@/lib/format";
@@ -402,6 +404,7 @@ export const authService = {
     });
     if (response.data?.access_token) {
       setAccessToken(response.data.access_token);
+      markSessionActive();
     }
     const user = SessionUserSchema.parse(response.data?.user ?? response.data);
     emitSessionChange();
@@ -548,6 +551,7 @@ export const authService = {
     });
     if (response.data?.access_token) {
       setAccessToken(response.data.access_token);
+      markSessionActive();
     }
     const user = SessionUserSchema.parse(response.data?.user ?? response.data);
     emitSessionChange();
@@ -676,6 +680,8 @@ export const authService = {
       otp_code: valid.otp_code,
       new_password: valid.new_password,
     });
+    clearAccessToken();
+    clearSessionMarker();
   },
 
   async logout(): Promise<void> {
@@ -687,6 +693,7 @@ export const authService = {
       await httpClient.post("/auth/logout");
     } finally {
       clearAccessToken();
+      clearSessionMarker();
       clearMockSession();
     }
   },

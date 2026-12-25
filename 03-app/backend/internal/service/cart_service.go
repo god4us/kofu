@@ -46,6 +46,7 @@ type CartDTO struct {
 	Subtotal         int64         `json:"subtotal"`
 	AppliedTier      string        `json:"applied_tier"`
 	ClampedMessages  []string      `json:"clamped_messages,omitempty"`
+	Warnings         []string      `json:"warnings,omitempty"`
 	ServerTime       time.Time     `json:"server_time"`
 }
 
@@ -470,5 +471,6 @@ func (s *CartService) MergeCart(ctx context.Context, userID uuid.UUID, role stri
 
 	dto := buildCartDTO(rows, role, now)
 	dto.ClampedMessages = clampedMessages
+	dto.Warnings = clampedMessages
 	return dto, nil
 }

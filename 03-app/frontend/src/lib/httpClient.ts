@@ -47,8 +47,36 @@ export function getApiBaseUrl(): string {
 }
 
 // In-memory JWT access token (never stored in localStorage to minimize XSS risk)
+const SESSION_MARKER_KEY = "kofu_has_session";
 let inMemoryAccessToken: string | null = null;
 let pendingRefreshPromise: Promise<string | null> | null = null;
+
+export function markSessionActive(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(SESSION_MARKER_KEY, "1");
+  } catch {
+    // Ignore storage issues in private mode
+  }
+}
+
+export function clearSessionMarker(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(SESSION_MARKER_KEY);
+  } catch {
+    // Ignore storage issues in private mode
+  }
+}
+
+export function hasSessionMarker(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(SESSION_MARKER_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export function setAccessToken(token: string | null): void {
   inMemoryAccessToken = token && token.trim().length > 0 ? token.trim() : null;
@@ -89,6 +117,9 @@ export async function tryRefreshAccessToken(): Promise<string | null> {
       });
       if (!response.ok) {
         clearAccessToken();
+        if (response.status === 401) {
+          clearSessionMarker();
+        }
         return null;
       }
       const parsed = (await response.json()) as {
@@ -96,6 +127,9 @@ export async function tryRefreshAccessToken(): Promise<string | null> {
       };
       const nextToken = parsed.data?.access_token ?? null;
       setAccessToken(nextToken);
+      if (nextToken) {
+        markSessionActive();
+      }
       return nextToken;
     } catch {
       return null;

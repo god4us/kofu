@@ -589,7 +589,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
                 </span>
                 <Link
                   href="/faq"
-                  className="text-[12px] font-semibold underline underline-offset-4 hover:text-[#171516]"
+                  className="inline-flex items-center min-h-[44px] px-1 text-[12px] font-semibold underline underline-offset-4 hover:text-[#171516]"
                 >
                   Cara membuka harga
                 </Link>

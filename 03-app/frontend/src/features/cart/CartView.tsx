@@ -63,6 +63,16 @@ export function CartView() {
           requestId: "kfu71c2a-mock-500",
         });
       }
+      if (role === "ADMIN") {
+        setCart(null);
+        setLoading(false);
+        return;
+      }
+      if (role === "GUEST") {
+        setCart(cartService.getLocalGuestCart());
+        setLoading(false);
+        return;
+      }
       const data = await cartService.getCart();
       setCart(data);
     } catch (err: unknown) {
@@ -75,7 +85,7 @@ export function CartView() {
     } finally {
       setLoading(false);
     }
-  }, [mockScenario]);
+  }, [mockScenario, role]);
 
   useEffect(() => {
     void loadCart();
@@ -367,9 +377,9 @@ export function CartView() {
                       <div className="min-w-0">
                         <Link
                           href={`/products/${item.product_slug}`}
-                          className="text-[15px] font-semibold text-[#171516] hover:text-[#9E475C] transition-colors line-clamp-2"
+                          className="inline-flex items-center min-h-[44px] text-[15px] font-semibold text-[#171516] hover:text-[#9E475C] transition-colors"
                         >
-                          {item.product_name}
+                          <span className="line-clamp-2">{item.product_name}</span>
                         </Link>
                         <div className="flex flex-wrap items-center gap-2 mt-1">
                           <span className="inline-flex items-center gap-1.5 text-[13px] text-[#5E585A]">

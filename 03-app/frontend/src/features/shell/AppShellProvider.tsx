@@ -120,11 +120,24 @@ export function AppShellProvider({ children }: { children: ReactNode }) {
     const session = await sessionService.getCurrentSession();
     setRole(session.role);
     setUser(session.user);
-    try {
-      const summary = await cartService.getCart();
-      setCart(summary);
-    } catch {
+    if (session.role === "GUEST") {
+      setCart(cartService.getLocalGuestCart());
+      setUnreadCount(0);
+      return;
+    }
+    if (session.role === "ADMIN" || isAdminRoute) {
       setCart(EMPTY_CART);
+    } else {
+      try {
+        const summary = await cartService.getCart();
+        setCart(summary);
+      } catch {
+        setCart(EMPTY_CART);
+      }
+    }
+    if (isAuthRoute) {
+      setUnreadCount(0);
+      return;
     }
     try {
       const notif = await notificationService.getNotifications(session.role);
@@ -132,26 +145,43 @@ export function AppShellProvider({ children }: { children: ReactNode }) {
     } catch {
       setUnreadCount(0);
     }
-  }, []);
+  }, [isAdminRoute, isAuthRoute]);
 
   const refreshCart = useCallback(async () => {
+    const session = await sessionService.getCurrentSession();
+    if (session.role === "GUEST") {
+      setCart(cartService.getLocalGuestCart());
+      return;
+    }
+    if (session.role === "ADMIN" || isAdminRoute) {
+      setCart(EMPTY_CART);
+      return;
+    }
     try {
       const summary = await cartService.getCart();
       setCart(summary);
     } catch {
       setCart(EMPTY_CART);
     }
-  }, []);
+  }, [isAdminRoute]);
 
   const refreshNotifications = useCallback(async () => {
+    if (isAuthRoute) {
+      setUnreadCount(0);
+      return;
+    }
     try {
       const session = await sessionService.getCurrentSession();
+      if (session.role === "GUEST") {
+        setUnreadCount(0);
+        return;
+      }
       const notif = await notificationService.getNotifications(session.role);
       setUnreadCount(notif.unread_count);
     } catch {
       setUnreadCount(0);
     }
-  }, []);
+  }, [isAuthRoute]);
 
   useEffect(() => {
     setHydrated(true);

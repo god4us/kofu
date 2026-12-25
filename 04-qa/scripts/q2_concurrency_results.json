@@ -1,0 +1,83 @@
+{
+  "timestamp": "2026-12-25T09:48:16.548Z",
+  "scenarios": {
+    "s1_last_stock_race": {
+      "variantSku": "KFU-08-WAR2-2T",
+      "variantId": "42c81e71-d88b-5598-8b22-32eca7fe7449",
+      "parallelRequests": 10,
+      "stockBefore": 2,
+      "stockAfter": 0,
+      "ordersCreated": 2,
+      "orderedQtyInDb": 2,
+      "statuses": {
+        "201": 2,
+        "409": 8
+      },
+      "http5xx": 0,
+      "passed": true
+    },
+    "s2_single_user_parallel_diff_keys": {
+      "variantSku": "KFU-06-DUS-4T",
+      "variantId": "8205ac67-703f-5e46-94ae-f9c306d21b4c",
+      "parallelRequests": 8,
+      "stockBefore": 14,
+      "stockAfter": 13,
+      "ordersCreatedHttp": 1,
+      "orderRowsInDb": 1,
+      "statuses": {
+        "201": 1,
+        "422": 7
+      },
+      "http5xx": 0,
+      "passed": true
+    },
+    "s3_double_submit_same_key": {
+      "variantSku": "KFU-05-WAR-2T",
+      "variantId": "5fa95daf-de1d-5e67-8a0a-a082b56a1e72",
+      "idempotencyKey": "bb15ecb9-d08a-43f9-822e-6fc586eac73b",
+      "parallelRequests": 8,
+      "stockBefore": 15,
+      "stockAfter": 14,
+      "uniqueOrderIdsReturned": [
+        "d097f68e-e797-433f-be85-614b328e1c95"
+      ],
+      "orderRowsInDb": 1,
+      "statuses": {
+        "201": 6,
+        "409": 2
+      },
+      "http5xx": 0,
+      "passed": true
+    },
+    "s4_concurrent_cancel": {
+      "variantSku": "KFU-07-WAR2-4T",
+      "variantId": "27fbef7a-af10-53fe-b88a-f049128f23b2",
+      "orderId": "4ebd720a-5aaa-438a-8d6a-f0938d60a1b1",
+      "orderQty": 2,
+      "parallelRequests": 8,
+      "initialStock": 10,
+      "stockBeforeCancel": 8,
+      "stockAfterCancel": 10,
+      "cancel200Count": 1,
+      "statuses": {
+        "200": 1,
+        "409": 7
+      },
+      "http5xx": 0,
+      "passed": true
+    }
+  },
+  "invariants": {
+    "negative_stock_rows": 0,
+    "duplicate_idem": 0,
+    "orphan_order_items": 0,
+    "reconciliation_rows": [
+      "KFU-05-WAR-2T|14|1|0",
+      "KFU-06-DUS-4T|13|1|0",
+      "KFU-07-WAR2-4T|10|0|2",
+      "KFU-08-WAR2-2T|0|2|0"
+    ],
+    "passed": true
+  },
+  "allPassed": true
+}

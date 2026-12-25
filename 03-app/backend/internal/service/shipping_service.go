@@ -25,6 +25,7 @@ type ShippingRatesResult struct {
 	WeightGrams      int                     `json:"weight_grams"`
 	WeightBucket     int                     `json:"weight_bucket_500g"`
 	CacheHit         bool                    `json:"cache_hit"`
+	Cached           bool                    `json:"cached"`
 	Rates            []shipping.ShippingRate `json:"rates"`
 }
 
@@ -90,6 +91,7 @@ func (s *ShippingService) CalculateRatesDirect(ctx context.Context, destDistrict
 				WeightGrams:      weightGrams,
 				WeightBucket:     bucket,
 				CacheHit:         true,
+				Cached:           true,
 				Rates:            rates,
 			}, nil
 		}
@@ -134,6 +136,7 @@ func (s *ShippingService) CalculateRatesDirect(ctx context.Context, destDistrict
 		WeightGrams:      weightGrams,
 		WeightBucket:     bucket,
 		CacheHit:         false,
+		Cached:           false,
 		Rates:            rates,
 	}, nil
 }

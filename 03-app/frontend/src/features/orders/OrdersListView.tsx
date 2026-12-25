@@ -359,9 +359,11 @@ export function OrdersListView() {
                       <div className="flex-1 min-w-0 space-y-1.5">
                         <Link
                           href={`/orders/${order.id}`}
-                          className="text-[15px] font-semibold text-[#171516] hover:text-[#9E475C] transition-colors line-clamp-1"
+                          className="inline-flex items-center min-h-[44px] text-[15px] font-semibold text-[#171516] hover:text-[#9E475C] transition-colors"
                         >
-                          {firstItem?.product_name_snapshot ?? "Pesanan Kofu"}
+                          <span className="line-clamp-1">
+                            {firstItem?.product_name_snapshot ?? "Pesanan Kofu"}
+                          </span>
                         </Link>
                         {firstItem ? (
                           <p className="text-[13px] text-[#5E585A]">

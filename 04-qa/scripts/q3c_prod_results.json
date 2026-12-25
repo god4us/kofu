@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-12-25T09:48:26.641Z",
+  "allPassed": true,
+  "results": {
+    "weakSecretRejected": {
+      "passed": true,
+      "detail": "{\"time\":\"2026-12-25T16:48:25.5194919+07:00\",\"level\":\"ERROR\",\"msg\":\"config_load_failed\",\"error\":\"JWT_ACCESS_SECRET produksi minimal 32 karakter dan tidak boleh memakai placeholder\"}"
+    },
+    "wildcardCorsRejected": {
+      "passed": true,
+      "detail": "{\"time\":\"2026-12-25T16:48:25.5357937+07:00\",\"level\":\"ERROR\",\"msg\":\"config_load_failed\",\"error\":\"CORS_ALLOWED_ORIGINS produksi dilarang menggunakan wildcard '*'\"}"
+    },
+    "mockPaymentRejected": {
+      "passed": true,
+      "detail": "{\"time\":\"2026-12-25T16:48:25.5523594+07:00\",\"level\":\"ERROR\",\"msg\":\"config_load_failed\",\"error\":\"PAYMENT_PROVIDER produksi tidak boleh menggunakan mode 'mock'\"}"
+    },
+    "prodHsts": {
+      "passed": true,
+      "detail": "max-age=31536000; includeSubDomains"
+    },
+    "devRoutesDisabled": {
+      "passed": true,
+      "detail": "/dev/otp=404, /dev/seed=404, /dev/reset=404, /api/v1/dev/otp=404, /api/v1/dev/login=404"
+    },
+    "prodMockMarkPaidBlocked": {
+      "passed": true,
+      "detail": "syncStatus=502, orderStatusAfter=PENDING_PAYMENT"
+    },
+    "prodErrorNoLeak": {
+      "passed": true,
+      "detail": "statuses=401/404/422, leak=false"
+    },
+    "otpHashAndMaxAttempts": {
+      "passed": true,
+      "detail": "reg=201, otpHash=64|f, attempts=[\"422:OTP_INVALID\",\"422:OTP_INVALID\",\"422:OTP_INVALID\",\"422:OTP_INVALID\",\"422:OTP_INVALID\",\"429:OTP_MAX_ATTEMPTS\"], realCodeAfterLock=429:OTP_MAX_ATTEMPTS"
+    }
+  }
+}

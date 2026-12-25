@@ -33,6 +33,12 @@ export function NotificationsView() {
   const [loading, setLoading] = useState(true);
 
   const loadList = useCallback(async () => {
+    if (role === "GUEST") {
+      setItems([]);
+      setUnreadCount(0);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const data = await notificationService.getNotifications(role);

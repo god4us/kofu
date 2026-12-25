@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Crown, Lock, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { CountdownTimer } from "@/components/ui/CountdownTimer";
@@ -60,6 +61,16 @@ export function ProductCard({
   );
   const primarySrc = orderedImageUrls[0] ?? null;
   const hoverSrc = orderedImageUrls[1] ?? null;
+  const [isDesktopViewport, setIsDesktopViewport] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 768px)");
+    const sync = () => setIsDesktopViewport(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const uniqueColors =
     product.colors && product.colors.length > 0
@@ -103,17 +114,18 @@ export function ProductCard({
                   .filter(Boolean)
                   .join(" ")}
               />
-              {hoverSrc ? (
+              {hoverSrc && isDesktopViewport ? (
                 <Image
                   src={hoverSrc}
                   alt={`${product.name} tampak detail`}
                   fill
-                  sizes="(max-width: 767px) 0px, (max-width: 1279px) 33vw, 25vw"
+                  loading="eager"
+                  sizes="(max-width: 1279px) 33vw, 25vw"
                   unoptimized={
                     hoverSrc.startsWith("data:") || hoverSrc.startsWith("blob:")
                   }
                   className={[
-                    "hidden md:block object-cover opacity-0 scale-[1.0] transition-all duration-500 ease-out md:group-hover:opacity-100 md:group-hover:scale-[1.03]",
+                    "object-cover opacity-0 scale-[1.0] transition-all duration-500 ease-out group-hover:opacity-100 group-hover:scale-[1.03]",
                     isOutOfStock ? "grayscale-[20%]" : "",
                   ]
                     .filter(Boolean)
@@ -215,9 +227,9 @@ export function ProductCard({
 
         <Link
           href={`/products/${product.slug}`}
-          className="text-[14px] md:text-[15px] font-semibold text-[#171516] leading-[1.35] line-clamp-2 hover:text-[#9E475C] transition-colors"
+          className="inline-flex items-center min-h-[44px] py-1 text-[14px] md:text-[15px] font-semibold text-[#171516] leading-[1.35] hover:text-[#9E475C] transition-colors"
         >
-          {product.name}
+          <span className="line-clamp-2">{product.name}</span>
         </Link>
 
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mt-0.5">

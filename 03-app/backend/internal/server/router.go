@@ -109,6 +109,7 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, log *slog.Logger) http.Ha
 	adminH := handler.NewAdminHandler(adminSvc)
 
 	authRateLimiter := middleware.NewRateLimiter(30, time.Minute, cfg.TrustedProxies)
+	authRefreshRateLimiter := middleware.NewRateLimiter(120, time.Minute, cfg.TrustedProxies)
 	requireBuyer := middleware.RequireRoles(
 		"ADMIN_CANNOT_TRANSACT",
 		"Akun Admin tidak dapat melakukan transaksi belanja pelanggan.",
@@ -157,14 +158,13 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, log *slog.Logger) http.Ha
 			v1.Post("/webhooks/payments/{provider}", orderH.MidtransWebhook)
 
 			v1.Route("/auth", func(ar chi.Router) {
-				ar.Use(authRateLimiter.Middleware)
-				ar.Post("/register", authH.Register)
-				ar.Post("/verify-wa-otp", authH.VerifyWaOtp)
-				ar.Post("/resend-otp", authH.ResendOtp)
-				ar.Post("/login", authH.Login)
-				ar.Post("/forgot-password", authH.ForgotPassword)
-				ar.Post("/reset-password", authH.ResetPassword)
-				ar.Post("/refresh", authH.Refresh)
+				ar.With(authRateLimiter.Middleware).Post("/register", authH.Register)
+				ar.With(authRateLimiter.Middleware).Post("/verify-wa-otp", authH.VerifyWaOtp)
+				ar.With(authRateLimiter.Middleware).Post("/resend-otp", authH.ResendOtp)
+				ar.With(authRateLimiter.Middleware).Post("/login", authH.Login)
+				ar.With(authRateLimiter.Middleware).Post("/forgot-password", authH.ForgotPassword)
+				ar.With(authRateLimiter.Middleware).Post("/reset-password", authH.ResetPassword)
+				ar.With(authRefreshRateLimiter.Middleware).Post("/refresh", authH.Refresh)
 				ar.With(middleware.OptionalAuth(jwtMgr)).Post("/logout", authH.Logout)
 			})
 

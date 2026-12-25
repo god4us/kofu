@@ -27,6 +27,7 @@ export function SiteFooter() {
               alt="KOFU"
               width={88}
               height={24}
+              loading="eager"
               className="h-5 w-auto object-contain"
             />
           </Link>

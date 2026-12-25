@@ -1,0 +1,586 @@
+{
+  "timestamp": "2026-12-25T09:43:47.594Z",
+  "total": 40,
+  "pass": 40,
+  "fail": 0,
+  "results": [
+    {
+      "tc": "TC-001",
+      "title": "Register akun baru (normalisasi 08xxx -> 628xxx)",
+      "status": "PASS",
+      "detail": "201, wa_number=6285711826529, reqId=7a89ac4d-7829-4d0d-aa1d-7cc2319f96cf"
+    },
+    {
+      "tc": "TC-002",
+      "title": "Gagal login sebelum verifikasi WA OTP (403)",
+      "status": "PASS",
+      "detail": "403 WA_VERIFICATION_REQUIRED"
+    },
+    {
+      "tc": "TC-003",
+      "title": "Resend OTP <60s (429) & Verify OTP 123456 (200)",
+      "status": "PASS",
+      "detail": "purpose=REGISTER_VERIFY->429, verify=200 ACTIVE"
+    },
+    {
+      "tc": "TC-004",
+      "title": "Login via username & WA + refresh cookie rotation",
+      "status": "PASS",
+      "detail": "login(username)=200, login(WA)=200, refresh=200 rotated=true"
+    },
+    {
+      "tc": "TC-005",
+      "title": "Forgot/Reset password via OTP & logout revoke refresh",
+      "status": "PASS",
+      "detail": "forgot=200, reset=200, oldRefresh=401, logout=200, postLogoutRefresh=401"
+    },
+    {
+      "tc": "TC-006",
+      "title": "GET/PATCH /me & cek EXP tracker ibu_sari",
+      "status": "PASS",
+      "detail": "spend=1450000/2500000, pct=58%"
+    },
+    {
+      "tc": "TC-007",
+      "title": "Tambah alamat is_default=true (hanya 1 default)",
+      "status": "PASS",
+      "detail": "total=2, defaultCount=1"
+    },
+    {
+      "tc": "TC-008",
+      "title": "Isolasi kepemilikan alamat antar user (IDOR 403/404)",
+      "status": "PASS",
+      "detail": "PATCH=404, DELETE=404"
+    },
+    {
+      "tc": "TC-009",
+      "title": "Storefront home: 3 banner aktif & 3 baris beranda",
+      "status": "PASS",
+      "detail": "banners=3, rows(new_vip/featured/clearance)=4/7/3"
+    },
+    {
+      "tc": "TC-010",
+      "title": "Katalog harga reguler vs VIP & metadata images/colors",
+      "status": "PASS",
+      "detail": "count=10, guestKeys=id,category_id,category_name,category_slug,name,slug,tag,primary_image_url,min_price_regular,min_price_vip,display_price,total_stock, g=109000, v=92000"
+    },
+    {
+      "tc": "TC-011",
+      "title": "PDP multi-foto (1-5), 3 related_products & size_guide",
+      "status": "PASS",
+      "detail": "images=3, related=3, size_guide=Panduan Ukuran Celana Anak (2T–12T), openVarStock=10"
+    },
+    {
+      "tc": "TC-012",
+      "title": "PDP slug tidak ditemukan (404)",
+      "status": "PASS",
+      "detail": "404 PRODUCT_NOT_FOUND"
+    },
+    {
+      "tc": "TC-013",
+      "title": "VIP Early Access: bunda_rina (MEMBER_VIP) boleh add-to-cart",
+      "status": "PASS",
+      "detail": "200 added variant=06144d9d-7ceb-5293-bf55-82be80f9f61e"
+    },
+    {
+      "tc": "TC-014",
+      "title": "VIP Early Access: ibu_sari (MEMBER) ditolak 403 VIP_ACCESS_REQUIRED",
+      "status": "PASS",
+      "detail": "403 VIP_ACCESS_REQUIRED"
+    },
+    {
+      "tc": "TC-015",
+      "title": "COMING_SOON ditolak untuk MEMBER_VIP (403 PRODUCT_NOT_RELEASED)",
+      "status": "PASS",
+      "detail": "403 PRODUCT_NOT_RELEASED"
+    },
+    {
+      "tc": "TC-016",
+      "title": "Stok 0 ditolak add-to-cart (409 OUT_OF_STOCK)",
+      "status": "PASS",
+      "detail": "409 INSUFFICIENT_STOCK"
+    },
+    {
+      "tc": "TC-017",
+      "title": "Cart add/get/update qty (produk OPEN)",
+      "status": "PASS",
+      "detail": "qty=2, subtotal=218000"
+    },
+    {
+      "tc": "TC-018",
+      "title": "Cart update melebihi stok (ditolak 409 / di-clamp)",
+      "status": "PASS",
+      "detail": "reqQty=15, stock=10, status=409 (INSUFFICIENT_STOCK)"
+    },
+    {
+      "tc": "TC-019",
+      "title": "Cart merge & clamp stok (dengan warnings)",
+      "status": "PASS",
+      "detail": "mergedQty=12, warnings=1 (\"Jumlah Legging Flare Rib Oat (4T) disesuaikan ke sisa stok tersedia (12 pcs).\")"
+    },
+    {
+      "tc": "TC-020",
+      "title": "Shipping destinations & rates cache 2x konsisten",
+      "status": "PASS",
+      "detail": "rates=3, cached1=false, cached2=true, ms=5/6"
+    },
+    {
+      "tc": "TC-021",
+      "title": "Voucher KOFU10 valid untuk ibu_sari",
+      "status": "PASS",
+      "detail": "discount=30000, subtotal=1526000"
+    },
+    {
+      "tc": "TC-022",
+      "title": "Voucher VIP25 ditolak 403 untuk ibu_sari, valid 200 untuk bunda_rina",
+      "status": "PASS",
+      "detail": "ibu_sari=403 VOUCHER_VIP_ONLY, bunda_rina=200 disc=25000"
+    },
+    {
+      "tc": "TC-023",
+      "title": "Voucher kosong (422), ngawur (404 openapi) & DESEMBER5 expired (409)",
+      "status": "PASS",
+      "detail": "empty=422, fake=404(VOUCHER_NOT_FOUND), expired=409(VOUCHER_EXPIRED)"
+    },
+    {
+      "tc": "TC-024",
+      "title": "Atomic Checkout + Idempotency-Key replay tanpa order ganda",
+      "status": "PASS",
+      "detail": "status=201/201, order=KFU-2026-1493BC2C, grand_total=300000"
+    },
+    {
+      "tc": "TC-025",
+      "title": "Self-cancel order PENDING_PAYMENT mengembalikan stok varian",
+      "status": "PASS",
+      "detail": "CANCELLED, stock 8->10"
+    },
+    {
+      "tc": "TC-026",
+      "title": "Tolak self-cancel pada order non-PENDING_PAYMENT (409)",
+      "status": "PASS",
+      "detail": "409 INVALID_STATE_TRANSITION"
+    },
+    {
+      "tc": "TC-027",
+      "title": "Reorder dari order batal menyalin item ke keranjang",
+      "status": "PASS",
+      "detail": "itemsInCart=2"
+    },
+    {
+      "tc": "TC-028",
+      "title": "sync-payment cooldown 15 detik (429)",
+      "status": "PASS",
+      "detail": "call1=200, call2=429 SYNC_RATE_LIMITED"
+    },
+    {
+      "tc": "TC-029",
+      "title": "Complete #KFU-2026-0048 -> EXP tanpa ongkir + Auto-Upgrade VIP + Notif",
+      "status": "PASS",
+      "detail": "spend=2572000, role=MEMBER_VIP, notif=Selamat, Anda Menjadi Member VIP!"
+    },
+    {
+      "tc": "TC-030",
+      "title": "GET /faqs & GET/PATCH /notifications read",
+      "status": "PASS",
+      "detail": "faqs=4, faqShape=items/cs_wa_number, notifs=2, markedRead=200"
+    },
+    {
+      "tc": "TC-031",
+      "title": "RBAC: GUEST -> /admin/dashboard (401), MEMBER_VIP -> (403)",
+      "status": "PASS",
+      "detail": "GUEST=401, MEMBER_VIP=403"
+    },
+    {
+      "tc": "TC-032",
+      "title": "RBAC 2 Arah: ADMIN dilarang transaksi pelanggan (403)",
+      "status": "PASS",
+      "detail": "addresses=403, cart=403, orders=403"
+    },
+    {
+      "tc": "TC-033",
+      "title": "Admin Dashboard KPI",
+      "status": "PASS",
+      "detail": "vip=2, toProcess=0, lowStock=10"
+    },
+    {
+      "tc": "TC-034",
+      "title": "Admin CRUD Produk & Validasi harga VIP / Upload invalid",
+      "status": "PASS",
+      "detail": "badPrice=422, badUpload=422, created=201, archived=200"
+    },
+    {
+      "tc": "TC-035",
+      "title": "Admin Order Hold (tanpa alasan 422, dengan alasan 200) & Optimistic Lock 409",
+      "status": "PASS",
+      "detail": "noReason=422, hold=200, staleVersion=409"
+    },
+    {
+      "tc": "TC-036",
+      "title": "Admin Voucher duplikat UPPER(code) ditolak 409",
+      "status": "PASS",
+      "detail": "409 DUPLICATE_VOUCHER_CODE"
+    },
+    {
+      "tc": "TC-037",
+      "title": "Admin Customers search WA 081234567890 & Export WA Opt-In CSV",
+      "status": "PASS",
+      "detail": "found=6281234567890, csvBytes=217"
+    },
+    {
+      "tc": "TC-038",
+      "title": "Admin CMS 4 tab & Kategori auto-slug unik",
+      "status": "PASS",
+      "detail": "banners=3, cats=3, sg=2, faqs=4, autoSlug=setelan-santai-qa-826529"
+    },
+    {
+      "tc": "TC-039",
+      "title": "Admin Settings grandfathered VIP & Audit Log tercatat",
+      "status": "PASS",
+      "detail": "grandfathered=MEMBER_VIP, auditActions=11"
+    },
+    {
+      "tc": "TC-040",
+      "title": "6 Kondisi Error (401/403/404/409/422/429) uniform JSON + X-Request-ID",
+      "status": "PASS",
+      "detail": "verified=401(3), 403(8), 404(4), 409(6), 422(4), 429(2)"
+    }
+  ],
+  "observedErrors": {
+    "401": [
+      {
+        "method": "POST",
+        "endpoint": "/auth/refresh",
+        "status": 401,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Sesi login telah berakhir. Silakan masuk kembali.",
+        "codes": [
+          "REFRESH_TOKEN_EXPIRED"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/auth/refresh",
+        "status": 401,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Sesi login telah berakhir. Silakan masuk kembali.",
+        "codes": [
+          "REFRESH_TOKEN_EXPIRED"
+        ]
+      },
+      {
+        "method": "GET",
+        "endpoint": "/admin/dashboard",
+        "status": 401,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Silakan masuk terlebih dahulu.",
+        "codes": [
+          "UNAUTHORIZED"
+        ]
+      }
+    ],
+    "403": [
+      {
+        "method": "POST",
+        "endpoint": "/auth/login",
+        "status": 403,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Akun Anda belum diverifikasi WhatsApp. Masukkan kode OTP terlebih dahulu.",
+        "codes": [
+          "WA_VERIFICATION_REQUIRED"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/cart/items",
+        "status": 403,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Produk sedang dalam fase Akses Awal VIP. Khusus Member VIP yang dapat membeli sekarang.",
+        "codes": [
+          "VIP_ACCESS_REQUIRED"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/cart/items",
+        "status": 403,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Produk ini belum dirilis dan belum dapat ditambahkan ke keranjang.",
+        "codes": [
+          "PRODUCT_NOT_RELEASED"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/vouchers/validate",
+        "status": 403,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Voucher ini khusus untuk Member VIP.",
+        "codes": [
+          "VOUCHER_VIP_ONLY"
+        ]
+      },
+      {
+        "method": "GET",
+        "endpoint": "/admin/dashboard",
+        "status": 403,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Akses ini hanya tersedia untuk Administrator Kofu.",
+        "codes": [
+          "ADMIN_ROLE_REQUIRED"
+        ]
+      },
+      {
+        "method": "GET",
+        "endpoint": "/me/addresses",
+        "status": 403,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Akun Admin tidak dapat melakukan transaksi belanja pelanggan.",
+        "codes": [
+          "ADMIN_CANNOT_TRANSACT"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/cart/items",
+        "status": 403,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Akun Admin tidak dapat melakukan transaksi belanja pelanggan.",
+        "codes": [
+          "ADMIN_CANNOT_TRANSACT"
+        ]
+      },
+      {
+        "method": "GET",
+        "endpoint": "/orders",
+        "status": 403,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Akun Admin tidak dapat melakukan transaksi belanja pelanggan.",
+        "codes": [
+          "ADMIN_CANNOT_TRANSACT"
+        ]
+      }
+    ],
+    "404": [
+      {
+        "method": "PATCH",
+        "endpoint": "/me/addresses/134e6dea-8124-42d3-b2c0-e1006199c2e3",
+        "status": 404,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Alamat tidak ditemukan.",
+        "codes": [
+          "ADDRESS_NOT_FOUND"
+        ]
+      },
+      {
+        "method": "DELETE",
+        "endpoint": "/me/addresses/134e6dea-8124-42d3-b2c0-e1006199c2e3",
+        "status": 404,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Alamat tidak ditemukan.",
+        "codes": [
+          "ADDRESS_NOT_FOUND"
+        ]
+      },
+      {
+        "method": "GET",
+        "endpoint": "/products/slug-yang-tidak-ada-999",
+        "status": 404,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Produk tidak ditemukan.",
+        "codes": [
+          "PRODUCT_NOT_FOUND"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/vouchers/validate",
+        "status": 404,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Kode voucher tidak ditemukan.",
+        "codes": [
+          "VOUCHER_NOT_FOUND"
+        ]
+      }
+    ],
+    "409": [
+      {
+        "method": "POST",
+        "endpoint": "/cart/items",
+        "status": 409,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Stok varian ini sedang habis.",
+        "codes": [
+          "INSUFFICIENT_STOCK"
+        ]
+      },
+      {
+        "method": "PATCH",
+        "endpoint": "/cart/items/27fbef7a-af10-53fe-b88a-f049128f23b2",
+        "status": 409,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Stok tidak mencukupi. Tersisa 10 pcs untuk varian ini.",
+        "codes": [
+          "INSUFFICIENT_STOCK"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/vouchers/validate",
+        "status": 409,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Masa berlaku voucher telah berakhir.",
+        "codes": [
+          "VOUCHER_EXPIRED"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/orders/43014f1f-e207-5393-8a07-f0a00b8a4679/cancel",
+        "status": 409,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Hanya pesanan menunggu pembayaran yang dapat dibatalkan sendiri.",
+        "codes": [
+          "INVALID_STATE_TRANSITION"
+        ]
+      },
+      {
+        "method": "PATCH",
+        "endpoint": "/admin/orders/43014f1f-e207-5393-8a07-f0a00b8a4679/hold",
+        "status": 409,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Data pesanan telah berubah oleh sesi lain. Muat ulang halaman dan coba lagi.",
+        "codes": [
+          "OPTIMISTIC_LOCK_CONFLICT"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/admin/vouchers",
+        "status": 409,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Kode voucher sudah ada.",
+        "codes": [
+          "DUPLICATE_VOUCHER_CODE"
+        ]
+      }
+    ],
+    "422": [
+      {
+        "method": "POST",
+        "endpoint": "/vouchers/validate",
+        "status": 422,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Kode voucher wajib diisi.",
+        "codes": [
+          "VALIDATION_ERROR"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/admin/products",
+        "status": 422,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Harga VIP tidak boleh lebih tinggi dari harga reguler.",
+        "codes": [
+          "INVALID_VIP_PRICE"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/admin/uploads/image",
+        "status": 422,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "hanya format gambar JPG, PNG, atau WebP yang diizinkan",
+        "codes": [
+          "INVALID_IMAGE_TYPE"
+        ]
+      },
+      {
+        "method": "PATCH",
+        "endpoint": "/admin/orders/43014f1f-e207-5393-8a07-f0a00b8a4679/hold",
+        "status": 422,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Alasan wajib diisi saat menahan auto-complete.",
+        "codes": [
+          "VALIDATION_ERROR"
+        ]
+      }
+    ],
+    "429": [
+      {
+        "method": "POST",
+        "endpoint": "/auth/resend-otp",
+        "status": 429,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Tunggu 60 detik sebelum meminta kode OTP baru.",
+        "codes": [
+          "OTP_COOLDOWN"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/orders/b6ff0e15-fdb4-57d1-8a8a-32cf535932ff/sync-payment",
+        "status": 429,
+        "hasReqId": true,
+        "isUniform": true,
+        "hasStackLeak": false,
+        "message": "Pengecekan status pembayaran dibatasi setiap 15 detik per pesanan.",
+        "codes": [
+          "SYNC_RATE_LIMITED"
+        ]
+      }
+    ]
+  }
+}

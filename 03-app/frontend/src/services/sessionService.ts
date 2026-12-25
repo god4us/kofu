@@ -1,5 +1,7 @@
 import {
+  clearSessionMarker,
   getAccessToken,
+  hasSessionMarker,
   httpClient,
   tryRefreshAccessToken,
 } from "@/lib/httpClient";
@@ -228,6 +230,9 @@ export const sessionService = {
     }
     try {
       if (!getAccessToken()) {
+        if (!hasSessionMarker()) {
+          return { role: "GUEST", user: null };
+        }
         const refreshed = await tryRefreshAccessToken();
         if (!refreshed) {
           return { role: "GUEST", user: null };
@@ -236,6 +241,7 @@ export const sessionService = {
       const response = await httpClient.get<unknown>("/me");
       const parsed = SessionUserSchema.safeParse(response.data);
       if (!parsed.success) {
+        clearSessionMarker();
         return { role: "GUEST", user: null };
       }
       return { role: parsed.data.role, user: parsed.data };
