@@ -1,0 +1,189 @@
+/* Auto-synced from 02-design/design-tokens.json (v2.0.0 Editorial Fashion D2C) */
+
+:root {
+  /* Base & Surfaces */
+  --color-canvas: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F7F5F3;
+  --color-glass-surface: #FFFFFFA6;
+  --color-glass-border: #ECE8E6E6;
+  --color-glass-edge: #FFFFFFF2;
+  --color-glass-inactive-text: #5E585A;
+  --color-hairline: #ECE8E6;
+  --color-control-border: #8F888B;
+
+  /* Ink */
+  --color-ink: #171516;
+  --color-ink-muted: #5E585A;
+  --color-ink-subtle: #6E686A;
+  --color-inverse: #FFFFFF;
+
+  /* Admin / Dark Nav */
+  --color-nav-bg: #171516;
+  --color-nav-hover: #2E2A2B;
+  --color-nav-active: #3C3638;
+  --color-nav-text: #DDD8DA;
+
+  /* Blush & Rosewood */
+  --color-rose-banner: #F5EAEB;
+  --color-rose-banner-end: #EFE0E2;
+  --color-rose-soft: #F9EFF1;
+  --color-rose-soft-text: #84384B;
+  --color-rose-soft-border: #EAD8DC;
+
+  --color-accent-primary: #9E475C;
+  --color-accent-primary-hover: #84384B;
+  --color-accent-primary-active: #6E2D3D;
+  --color-accent-secondary: #F5EAEB;
+  --color-accent-link: #84384B;
+  --color-accent-on-primary: #FFFFFF;
+
+  /* Champagne VIP */
+  --color-vip-badge-bg: #F8F3EA;
+  --color-vip-badge-bg-hero: #FFFFFFEB;
+  --color-vip-badge-text: #755223;
+  --color-vip-surface: #F8F3EA;
+  --color-vip-border: #E5D4B7;
+  --color-vip-text: #755223;
+  --color-vip-progress-track: #EFE6D8;
+  --color-vip-progress-fill: #9E475C;
+
+  /* WhatsApp Forest */
+  --color-wa-primary: #1F5E3E;
+  --color-wa-hover: #184B31;
+  --color-wa-on-primary: #FFFFFF;
+  --color-wa-soft-bg: #EEF5F0;
+  --color-wa-soft-text: #1F5E3E;
+
+  /* Semantic */
+  --color-success-fg: #156E42;
+  --color-success-bg: #E8F7EF;
+  --color-warning-fg: #8C5200;
+  --color-warning-bg: #FEF4E4;
+  --color-danger-fg: #B91C1C;
+  --color-danger-bg: #FDECEC;
+  --color-info-fg: #1D4ED8;
+  --color-info-bg: #EDF3FE;
+
+  /* Borders */
+  --color-border-default: #ECE8E6;
+  --color-border-strong: #D7D0CE;
+  --color-border-control: #8F888B;
+  --color-border-focus: #9E475C;
+  --color-border-error: #B91C1C;
+
+  /* Gradients */
+  --gradient-hero-mist: linear-gradient(135deg, #F5EAEB 0%, #EFE0E2 100%);
+  --gradient-rosewood: linear-gradient(135deg, #6E2D3D 0%, #84384B 50%, #9E475C 100%);
+
+  /* Typography */
+  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Spacing */
+  --space-0: 0px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-20: 20px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-gutter: 24px;
+  --space-gutter-mobile: 12px;
+  --space-card-padding: 16px;
+
+  /* Radius */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-control: 12px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-tile: 12px;
+  --radius-sheet: 20px;
+  --radius-card: 16px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-control: 0px 1px 2px rgba(23, 21, 22, 0.04);
+  --shadow-card: 0px 4px 14px rgba(23, 21, 22, 0.05);
+  --shadow-overlay: 0px 12px 32px rgba(23, 21, 22, 0.12);
+  --shadow-sticky-bar: 0px -4px 16px rgba(23, 21, 22, 0.04);
+
+  /* Glass Bubble Nav */
+  --glass-nav-surface: rgba(255, 255, 255, 0.65);
+  --glass-nav-border: rgba(236, 232, 230, 0.9);
+  --glass-nav-edge: rgba(255, 255, 255, 0.95);
+  --glass-nav-blur: 24px;
+  --glass-nav-shadow: 0px 8px 24px rgba(23, 21, 22, 0.08);
+  --glass-nav-active-bg: rgba(245, 234, 235, 0.85);
+  --glass-nav-active-border: rgba(255, 255, 255, 0.95);
+  --glass-nav-active-text: #84384B;
+  --glass-nav-inactive-text: #5E585A;
+
+  /* Layout */
+  --layout-container-max: 1280px;
+  --layout-navbar-height: 72px;
+  --layout-footer-desktop: 76px;
+  --layout-footer-mobile: 72px;
+  --layout-admin-sidebar: 248px;
+  --layout-mobile-topbar: 56px;
+  --layout-mobile-bottom-nav: 60px;
+  --touch-target-min: 44px;
+  --touch-gap-min: 8px;
+}
+
+@theme inline {
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-surface-muted: var(--color-surface-muted);
+  --color-hairline: var(--color-hairline);
+  --color-control-border: var(--color-control-border);
+
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-ink-subtle: var(--color-ink-subtle);
+
+  --color-rose-banner: var(--color-rose-banner);
+  --color-rose-banner-end: var(--color-rose-banner-end);
+  --color-rose-soft: var(--color-rose-soft);
+  --color-rose-soft-text: var(--color-rose-soft-text);
+  --color-rose-soft-border: var(--color-rose-soft-border);
+
+  --color-accent-primary: var(--color-accent-primary);
+  --color-accent-primary-hover: var(--color-accent-primary-hover);
+  --color-accent-primary-active: var(--color-accent-primary-active);
+  --color-accent-secondary: var(--color-accent-secondary);
+  --color-accent-link: var(--color-accent-link);
+
+  --color-vip-surface: var(--color-vip-surface);
+  --color-vip-border: var(--color-vip-border);
+  --color-vip-text: var(--color-vip-text);
+  --color-vip-progress-track: var(--color-vip-progress-track);
+
+  --color-wa-primary: var(--color-wa-primary);
+  --color-wa-hover: var(--color-wa-hover);
+  --color-wa-soft-bg: var(--color-wa-soft-bg);
+  --color-wa-soft-text: var(--color-wa-soft-text);
+
+  --color-success-fg: var(--color-success-fg);
+  --color-success-bg: var(--color-success-bg);
+  --color-warning-fg: var(--color-warning-fg);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-danger-fg: var(--color-danger-fg);
+  --color-danger-bg: var(--color-danger-bg);
+  --color-info-fg: var(--color-info-fg);
+  --color-info-bg: var(--color-info-bg);
+
+  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --shadow-control: var(--shadow-control);
+  --shadow-card: var(--shadow-card);
+  --shadow-overlay: var(--shadow-overlay);
+  --shadow-sticky-bar: var(--shadow-sticky-bar);
+}

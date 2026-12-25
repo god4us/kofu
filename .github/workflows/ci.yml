@@ -1,0 +1,112 @@
+name: Kofu CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  privacy-guard:
+    name: Privacy Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Forbid tracked .env files (except .env.example)
+        run: |
+          ENV_FILES=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$ENV_FILES" ]; then
+            echo "ERROR: Tracked .env file(s) found:"
+            echo "$ENV_FILES"
+            exit 1
+          fi
+          echo "Tracked .env check passed."
+
+      - name: Scan 03-app/ for secrets and private phone numbers
+        run: |
+          if [ -d "03-app" ]; then
+            if grep -rnE '(SB-Mid-server-|Mid-server-|sk_live_|eyJhbGciOi|628[0-9]{8,})' 03-app/; then
+              echo "ERROR: Potential secret or personal phone number detected in 03-app/."
+              exit 1
+            fi
+          fi
+          echo "Privacy guard passed (PRIVACY_HITS=0)."
+
+  frontend:
+    name: Frontend CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check frontend project presence
+        id: check
+        run: |
+          if [ -f "03-app/frontend/package.json" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "03-app/frontend/package.json not found — skipping frontend CI cleanly."
+          fi
+
+      - name: Setup Node.js 20
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: 03-app/frontend/package-lock.json
+
+      - name: Install, lint, and build frontend
+        if: steps.check.outputs.exists == 'true'
+        working-directory: 03-app/frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Clean Architecture Guard (no direct fetch in app/components)
+        if: steps.check.outputs.exists == 'true'
+        working-directory: 03-app/frontend
+        run: |
+          DIRECT_FETCH_COUNT=$(grep -rnE '\bfetch\s*\(' src/app src/components 2>/dev/null | wc -l | tr -d ' ')
+          echo "DIRECT_FETCH_COUNT=${DIRECT_FETCH_COUNT}"
+          if [ "$DIRECT_FETCH_COUNT" -gt 0 ]; then
+            echo "ERROR: Direct fetch() calls found in src/app or src/components:"
+            grep -rnE '\bfetch\s*\(' src/app src/components 2>/dev/null || true
+            exit 1
+          fi
+
+  backend:
+    name: Backend CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check backend project presence
+        id: check
+        run: |
+          if [ -f "03-app/backend/go.mod" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "03-app/backend/go.mod not found — skipping backend CI cleanly."
+          fi
+
+      - name: Setup Go
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 03-app/backend/go.mod
+          cache-dependency-path: 03-app/backend/go.sum
+
+      - name: Vet, test, and build backend
+        if: steps.check.outputs.exists == 'true'
+        working-directory: 03-app/backend
+        run: |
+          go vet ./...
+          go test -count=1 ./...
+          go build ./...

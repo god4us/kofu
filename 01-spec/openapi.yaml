@@ -270,7 +270,7 @@ paths:
   /storefront/home:
     get:
       tags: [Storefront & Catalog]
-      summary: Data beranda (top-bar, banner, produk rilis terjadwal, kategori, WA CS, server_time)
+      summary: Data beranda (top-bar, seluruh banner aktif terurut sort_order ASC untuk carousel 8 detik, produk rilis terjadwal beserta images & colors ringkas tanpa N+1, kategori, WA CS, server_time)
       responses:
         '200': { description: Data beranda }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -278,7 +278,7 @@ paths:
   /products:
     get:
       tags: [Storefront & Catalog]
-      summary: Katalog produk + filter + fase rilis sesuai role
+      summary: Katalog produk + filter + fase rilis sesuai role (menyertakan images & colors ringkas tanpa N+1; teaser harga VIP tersensor parsial di UI untuk GUEST/MEMBER)
       parameters:
         - { name: q, in: query, schema: { type: string } }
         - { name: category, in: query, schema: { type: string } }
@@ -295,7 +295,7 @@ paths:
   /products/{slug}:
     get:
       tags: [Storefront & Catalog]
-      summary: Detail produk multi-varian, panduan ukuran & status fase rilis
+      summary: Detail produk multi-varian, galeri smooth slide 1-5 foto terurut sort_order ASC dengan alt_text caption, colors, related_products (maks. 3 item, batch query 0 N+1), panduan ukuran & status fase rilis
       parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
       responses:
         '200': { description: Detail produk }
@@ -645,31 +645,58 @@ paths:
         '422': { $ref: '#/components/responses/ValidationError' }
         '502': { $ref: '#/components/responses/BadGateway' }
 
-  /admin/categories:
-    get:
-      tags: [Admin]
-      security: [{ bearerAuth: [] }]
-      summary: Daftar kategori produk
-      responses: { '200': { description: Daftar kategori } }
+  /admin/cms/categories:
     post:
       tags: [Admin]
       security: [{ bearerAuth: [] }]
-      summary: Tambah kategori baru
-      responses: { '201': { description: Kategori dibuat } }
+      summary: Tambah kategori baru (slug unik di-generate otomatis dari name bila kosong; tanpa input URL wajib)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 80 }
+                slug: { type: string, description: Opsional; auto-slug dari name bila kosong }
+                image_url: { type: string, description: Opsional }
+                sort_order: { type: integer, minimum: 0, default: 0 }
+                is_active: { type: boolean, default: true }
+      responses:
+        '201': { description: Kategori dibuat }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
-  /admin/categories/{id}:
+  /admin/cms/categories/{id}:
     patch:
       tags: [Admin]
       security: [{ bearerAuth: [] }]
-      summary: Edit kategori
+      summary: Edit kategori (slug/image_url opsional; mempertahankan nilai lama bila kosong)
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
-      responses: { '200': { description: Kategori diperbarui } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 80 }
+                slug: { type: string }
+                image_url: { type: string }
+                sort_order: { type: integer, minimum: 0 }
+                is_active: { type: boolean }
+      responses:
+        '200': { description: Kategori diperbarui }
+        '422': { $ref: '#/components/responses/ValidationError' }
     delete:
       tags: [Admin]
       security: [{ bearerAuth: [] }]
-      summary: Hapus/arsipkan kategori
+      summary: Hapus kategori (409 jika masih digunakan produk)
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
-      responses: { '200': { description: Kategori dihapus } }
+      responses:
+        '200': { description: Kategori dihapus }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   /admin/size-guides:
     get:
@@ -695,24 +722,75 @@ paths:
     get:
       tags: [Admin]
       security: [{ bearerAuth: [] }]
-      summary: Daftar produk admin
+      summary: Daftar produk admin (beserta galeri images terurut sort_order ASC)
       responses: { '200': { description: Daftar produk } }
     post:
       tags: [Admin]
       security: [{ bearerAuth: [] }]
-      summary: Buat produk + varian SKU + jadwal drop
+      summary: Buat produk + 1-5 foto terurut + varian SKU + jadwal drop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category_id, name, slug, images, variants]
+              properties:
+                images:
+                  type: array
+                  minItems: 1
+                  maxItems: 5
+                  description: Mendukung array string URL atau objek { url/image_url, alt_text, sort_order }. Indeks 0 otomatis menjadi cover utama.
+                  items:
+                    oneOf:
+                      - { type: string }
+                      - type: object
+                        properties:
+                          url: { type: string }
+                          image_url: { type: string }
+                          alt_text: { type: string }
+                          sort_order: { type: integer }
       responses:
         '201': { description: Produk dibuat }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationError' }
 
   /admin/products/{id}:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Detail produk admin beserta seluruh images terurut sort_order ASC
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Detail produk } }
     patch:
       tags: [Admin]
       security: [{ bearerAuth: [] }]
-      summary: Edit produk, varian/stok & jadwal drop
+      summary: Edit produk, 1-5 foto terurut, varian/stok & jadwal drop
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
-      responses: { '200': { description: Produk diperbarui } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [images]
+              properties:
+                images:
+                  type: array
+                  minItems: 1
+                  maxItems: 5
+                  items:
+                    oneOf:
+                      - { type: string }
+                      - type: object
+                        properties:
+                          url: { type: string }
+                          image_url: { type: string }
+                          alt_text: { type: string }
+                          sort_order: { type: integer }
+      responses:
+        '200': { description: Produk diperbarui }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
   /admin/vouchers:
     get:

@@ -87,11 +87,12 @@
   2. **Given** `MEMBER` menyimpan alamat baru sebagai alamat utama, **When** tersimpan, **Then** alamat lama tidak lagi berstatus utama dan alamat baru otomatis terpilih saat checkout.
 
 ### `FR-003` — Etalase Depan, Katalog, Filter & Detail Produk Multi-Varian
-* **Deskripsi:** Beranda dengan banner CMS & koleksi rilis mendatang, katalog dengan pencarian/filter (kategori, ukuran, stok tersedia, urutkan), detail produk multi-varian (Warna × Ukuran), serta modal Panduan Ukuran anak.
+* **Deskripsi:** Beranda dengan banner CMS & koleksi rilis mendatang, katalog dengan pencarian/filter (kategori, ukuran, stok tersedia, urutkan), kartu produk editorial (*hover image swap*, *mini color swatch dots* maks. 4 warna + `+N`, dan teaser harga VIP tersensor parsial `Rp •5.000` / `Rp 1•9.000` untuk `GUEST`/`MEMBER`), detail produk multi-varian (Warna × Ukuran) dengan **galeri smooth slide multi-foto + info bar caption aktif**, modal Panduan Ukuran anak, serta seksi rekomendasi **3 produk selaras** (`related_products`).
 * **Tautan BR:** `BR-003`, `BR-004`
 * **Acceptance Criteria (Given–When–Then):**
-  1. **Given** `MEMBER_VIP` membuka katalog atau detail produk, **When** data dimuat, **Then** harga utama yang ditampilkan adalah `price_vip` dengan `price_regular` dicoret.
-  2. **Given** pembeli memilih kombinasi warna & ukuran dengan stok `0`, **When** dipilih, **Then** label *Stok Habis* tampil dan tombol *Tambah ke Keranjang* dinonaktifkan.
+  1. **Given** `MEMBER_VIP` membuka katalog atau detail produk, **When** data dimuat, **Then** harga utama yang ditampilkan adalah `price_vip` terbuka penuh dengan `price_regular` dicoret; sedangkan `GUEST`/`MEMBER` melihat `price_regular` disertai teaser harga VIP tersensor parsial (`Rp •5.000` / `Rp 1•9.000`).
+  2. **Given** pembeli membuka detail produk multi-foto, **When** menggeser carousel atau menekan thumbnail, **Then** info bar memperbarui counter (`01 / 03`) & `alt_text` foto aktif secara sinkron, dan bagian bawah menampilkan hingga 3 produk selaras (`related_products`).
+  3. **Given** pembeli memilih kombinasi warna & ukuran dengan stok `0`, **When** dipilih, **Then** label *Stok Habis* tampil dan tombol *Tambah ke Keranjang* dinonaktifkan.
 
 ### `FR-004` — Scheduled Drop / Rilis Produk Bertingkat (VIP Early Access vs Publik)
 * **Deskripsi:** Produk rilis terjadwal tampil di halaman depan & katalog bersama *countdown timer* real-time dengan waktu buka checkout berbeda antara `MEMBER_VIP` dan `MEMBER`.
@@ -139,19 +140,19 @@
   1. **Given** `GUEST` atau `MEMBER` membuka `/faq`, **When** halaman dimuat, **Then** daftar pertanyaan tampil sebagai *accordion* sederhana dari data CMS Admin, lengkap dengan tombol *Masih Bingung? Chat WA Admin*.
   2. **Given** pelanggan menekan *Hubungi Admin* dari halaman detail pesanan `#KFU-2026-0015`, **When** diklik, **Then** terbuka tautan `https://wa.me/<nomor_wa_admin>?text=...` yang sudah berisi nomor pesanan tersebut.
 
-### `FR-010` — Web Admin: Dashboard, Dynamic Web CMS (termasuk FAQ) & Pengaturan Dinamis
-* **Deskripsi:** Dashboard ringkasan omzet/order/stok menipis, pengelolaan konten web (banner hero, teks top-bar, kategori, tabel panduan ukuran, CRUD item FAQ, nomor WA CS), serta pengaturan parameter bisnis dinamis (`vip_threshold_amount`, `order_expire_minutes`, `default_estimated_delivery_days`, `auto_complete_grace_hours`, `failed_order_retention_days`, alamat asal gudang).
+### `FR-010` — Web Admin: Dashboard, Dynamic Web CMS (4 Tab Terpisah & FAQ) & Pengaturan Dinamis
+* **Deskripsi:** Dashboard ringkasan omzet/order/stok menipis, pengelolaan konten web terbagi dalam **4 tab terpisah** (`Banner & Top-Bar`, `Kategori`, `Panduan Ukuran`, dan `FAQ Publik`): multi-slide Hero Banner (default **3 banner aktif** dengan rotasi otomatis tiap **8 detik** + upload foto banner langsung), CRUD Kategori tanpa input URL/slug manual (`slug` unik dibuat otomatis dari `Nama Kategori`), tabel panduan ukuran, CRUD item FAQ murni, nomor WA CS, serta pengaturan parameter bisnis dinamis (`vip_threshold_amount`, `order_expire_minutes`, `default_estimated_delivery_days`, `auto_complete_grace_hours`, `failed_order_retention_days`, alamat asal gudang).
 * **Tautan BR:** `BR-005`, `BR-006`, `BR-010`, `BR-011`
 * **Acceptance Criteria (Given–When–Then):**
-  1. **Given** `ADMIN` menambah/mengedit item FAQ atau mengubah banner hero di `/admin/cms`, **When** disimpan, **Then** perubahan langsung tampil di halaman publik `/faq` atau beranda tanpa *deploy* ulang.
+  1. **Given** `ADMIN` menambah/mengedit item FAQ, kategori (cukup nama, urutan tampil & status aktif), atau mengunggah banner hero di `/admin/cms`, **When** disimpan, **Then** slug kategori dibuat otomatis unik, perubahan langsung tampil di halaman publik `/faq` atau carousel beranda (rotasi otomatis 8 detik bila > 1 banner aktif) tanpa *deploy* ulang.
   2. **Given** `ADMIN` mengubah `vip_threshold_amount` atau durasi `auto_complete_grace_hours`, **When** disimpan, **Then** nilai baru berlaku sesuai `BR-006`/`BR-011` dan tercatat di Audit Log.
 
-### `FR-011` — Web Admin: Manajemen Produk, Varian/SKU, Harga & Jadwal Rilis
-* **Deskripsi:** CRUD produk pakaian anak, foto produk, varian Warna × Ukuran + berat (gram) + stok + `price_regular` + `price_vip`, status aktif/arsip, serta jadwal rilis bertingkat (`vip_release_at`, `public_release_at`).
+### `FR-011` — Web Admin: Manajemen Produk, Galeri Multi-Foto (1–5), Varian/SKU, Harga & Jadwal Rilis
+* **Deskripsi:** CRUD produk pakaian anak, galeri **minimal 1 dan maksimal 5 foto produk** terurut (indeks 0 otomatis menjadi cover utama, mendukung unggah banyak foto sekaligus & aksi *Jadikan Utama*), varian Warna × Ukuran + berat (gram) + stok + `price_regular` + `price_vip`, status aktif/arsip, serta jadwal rilis bertingkat (`vip_release_at`, `public_release_at`).
 * **Tautan BR:** `BR-003`, `BR-004`
 * **Acceptance Criteria (Given–When–Then):**
-  1. **Given** `ADMIN` mengisi `price_vip > price_regular` atau `vip_release_at > public_release_at`, **When** disubmit, **Then** API menolak dengan `422` beserta pesan error per kolom.
-  2. **Given** `ADMIN` menyimpan produk baru dengan jadwal `vip_release_at` dan `public_release_at` valid, **When** dipublikasikan, **Then** produk langsung muncul pada seksi produk mendatang di halaman depan.
+  1. **Given** `ADMIN` mengirim produk dengan `0` atau `> 5` foto, `price_vip > price_regular`, atau `vip_release_at > public_release_at`, **When** disubmit, **Then** API menolak dengan `422` beserta pesan error per kolom.
+  2. **Given** `ADMIN` menyimpan produk baru dengan 1–5 foto terurut dan jadwal `vip_release_at` / `public_release_at` valid, **When** dipublikasikan, **Then** seluruh foto tampil terurut di galeri PDP (thumbnail, panah, dan swipe sentuh) dan produk muncul pada seksi produk mendatang di halaman depan.
 
 ### `FR-012` — Web Admin: Manajemen Voucher Berbasis Waktu & Target Tier
 * **Deskripsi:** Admin dapat membuat/generate kode voucher, menentukan rentang tanggal & jam aktif (`starts_at`–`ends_at`), tipe/besaran diskon, minimal belanja, target (`ALL_MEMBERS` / `VIP_ONLY`), serta menonaktifkan voucher sewaktu-waktu.

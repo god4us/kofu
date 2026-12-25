@@ -1,0 +1,183 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    min-height: 100dvh;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Anti auto-zoom iOS Safari: input, select, textarea selalu >= 16px */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.glass-bubble-nav {
+  background: var(--glass-nav-surface);
+  border: 1px solid var(--glass-nav-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-nav-edge),
+    var(--glass-nav-shadow);
+  backdrop-filter: blur(var(--glass-nav-blur));
+  -webkit-backdrop-filter: blur(var(--glass-nav-blur));
+}
+
+.glass-bubble-pill-active {
+  background: var(--glass-nav-active-bg);
+  border: 1px solid var(--glass-nav-active-border);
+  color: var(--glass-nav-active-text);
+}
+
+.hero-mist-surface {
+  background: var(--gradient-hero-mist);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.overscroll-contain-sheet {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Footer hover-expand circular icon buttons (ADR-D02) */
+.footer-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 9999px;
+  padding-inline: 11px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    padding-inline 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.footer-expand-btn .footer-expand-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  margin-left: 0;
+  overflow: hidden;
+  transition:
+    max-width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    margin-left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-expand-btn:hover,
+  .footer-expand-btn:focus-visible {
+    padding-inline: 14px 16px;
+    box-shadow: var(--shadow-control);
+  }
+
+  .footer-expand-btn:hover .footer-expand-label,
+  .footer-expand-btn:focus-visible .footer-expand-label {
+    max-width: 140px;
+    opacity: 1;
+    margin-left: 8px;
+  }
+}
+
+@keyframes kofu-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #F7F5F3 0%,
+    #EFECE9 50%,
+    #F7F5F3 100%
+  );
+  background-size: 200% 100%;
+  animation: kofu-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes kofu-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kofu-sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0.92;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-kofu-fade {
+  animation: kofu-fade-in 180ms ease-out;
+}
+
+.animate-kofu-sheet {
+  animation: kofu-sheet-up 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hide scrollbars cleanly for horizontal editorial carousels on mobile */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

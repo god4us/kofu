@@ -18,6 +18,7 @@ _agent/
 .env.production
 *.pem
 *.key
+!.env.example
 
 # Dependencies, Build Outputs & Local Uploads
 node_modules/
@@ -30,6 +31,8 @@ coverage/
 *.exe
 *.out
 uploads/
+**/tmp/
+*.log
 04-qa/jmeter/report-*/
 04-qa/jmeter/*.jtl
 
