@@ -29,7 +29,7 @@
 | **Database & Media Storage (Supabase)** | PostgreSQL 16 (Transaction Pooler `cache_describe`) · S3 Bucket `kofu-media` |
 | **Payment Gateway** | Midtrans Sandbox (QRIS & Virtual Account · SHA-512 Webhook) |
 
-![Kofu — Modern Kids D2C & Member VIP Showcase](./05-portfolio/00-dribbble-cover.png)
+![Kofu — Modern Kids D2C & Member VIP Showcase](./05-portfolio/01-behance-hero.png)
 
 ---
 
