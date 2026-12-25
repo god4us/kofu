@@ -95,7 +95,7 @@ Use the credentials below to explore storefront flows, VIP early-access pricing,
 
 | Behance Hero Cover (Desktop + Admin + Mobile) | Architecture & 4 Core Pillars |
 | :---: | :---: |
-| ![Behance Hero](./05-portfolio/01-behance-hero.png) | ![Architecture Pillars](./05-portfolio/02-architecture-pillars.png) |
+| ![Behance Hero](./05-portfolio/00-dribbble-cover.png) | ![Architecture Pillars](./05-portfolio/02-architecture-pillars.png) |
 
 | Design System v2.0 | Core Flow 01: Storefront, OTP & Checkout |
 | :---: | :---: |
