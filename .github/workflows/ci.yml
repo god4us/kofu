@@ -24,15 +24,27 @@ jobs:
           fi
           echo "Tracked .env check passed."
 
-      - name: Scan 03-app/ for secrets and private phone numbers
+      - name: Scan 03-app/ for hard secrets (zero exceptions)
         run: |
           if [ -d "03-app" ]; then
-            if grep -rnE '(SB-Mid-server-|Mid-server-|sk_live_|eyJhbGciOi|628[0-9]{8,})' 03-app/; then
-              echo "ERROR: Potential secret or personal phone number detected in 03-app/."
+            if grep -rnE '(SB-Mid-server-|Mid-server-|sk_live_|eyJhbGciOi|-----BEGIN PRIVATE KEY)' 03-app/; then
+              echo "ERROR: Hard secret detected in 03-app/."
               exit 1
             fi
           fi
-          echo "Privacy guard passed (PRIVACY_HITS=0)."
+          echo "Hard secret scan passed (0 hits)."
+
+      - name: Scan 03-app/ for private Indonesian phone numbers (allowlist 7 official seed/mock numbers)
+        run: |
+          if [ -d "03-app" ]; then
+            PHONE_HITS=$(grep -rnE '628[0-9]{8,}' 03-app/ | grep -vE '(6281200000000|6281200000999|6281234567890|6281298765432|6281100000001|6281211223344|6281377889900)' || true)
+            if [ -n "$PHONE_HITS" ]; then
+              echo "ERROR: Non-seed phone number detected in 03-app/:"
+              echo "$PHONE_HITS"
+              exit 1
+            fi
+          fi
+          echo "Phone privacy guard passed (PRIVACY_HITS=0)."
 
   frontend:
     name: Frontend CI
@@ -62,6 +74,11 @@ jobs:
       - name: Install, lint, and build frontend
         if: steps.check.outputs.exists == 'true'
         working-directory: 03-app/frontend
+        env:
+          NEXT_PUBLIC_USE_MOCK: "false"
+          NEXT_PUBLIC_API_BASE_URL: "http://localhost:8080/api/v1"
+          NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+          NEXT_PUBLIC_MEDIA_HOSTS: "localhost"
         run: |
           npm ci
           npm run lint
@@ -82,6 +99,20 @@ jobs:
   backend:
     name: Backend CI
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kofu_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -103,10 +134,21 @@ jobs:
           go-version-file: 03-app/backend/go.mod
           cache-dependency-path: 03-app/backend/go.sum
 
-      - name: Vet, test, and build backend
+      - name: Vet, migrate, seed, test, and build backend
         if: steps.check.outputs.exists == 'true'
         working-directory: 03-app/backend
+        env:
+          APP_ENV: development
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/kofu_db?sslmode=disable
+          JWT_ACCESS_SECRET: ci_test_access_secret_minimum_32_characters_kofu
+          JWT_REFRESH_SECRET: ci_test_refresh_secret_minimum_32_characters_kofu
+          PAYMENT_PROVIDER: mock
+          SHIPPING_PROVIDER: mock
+          WA_PROVIDER: mock
+          STORAGE_MODE: local
         run: |
           go vet ./...
+          go run ./cmd/migrate -direction up
+          go run ./cmd/seed
           go test -count=1 ./...
           go build ./...
