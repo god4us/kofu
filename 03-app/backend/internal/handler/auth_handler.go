@@ -3,10 +3,12 @@ package handler
 import (
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"time"
 
 	"kofu-backend/internal/config"
+	"kofu-backend/internal/middleware"
 	"kofu-backend/internal/platform/httpresp"
 	"kofu-backend/internal/service"
 )
@@ -22,9 +24,12 @@ func NewAuthHandler(authSvc *service.AuthService, cfg *config.Config) *AuthHandl
 	return &AuthHandler{authSvc: authSvc, cfg: cfg}
 }
 
-func writeServiceError(w http.ResponseWriter, err error) {
+func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 	var appErr *service.AppError
 	if errors.As(err, &appErr) {
+		if appErr.Status >= http.StatusInternalServerError {
+			logInternalError(r, err)
+		}
 		if appErr.Field != "" {
 			httpresp.Error(w, appErr.Status, appErr.Message, httpresp.FieldErr(appErr.Field, appErr.Code, appErr.Message))
 		} else {
@@ -32,7 +37,27 @@ func writeServiceError(w http.ResponseWriter, err error) {
 		}
 		return
 	}
+	logInternalError(r, err)
 	httpresp.InternalError(w, "Terjadi kesalahan pada server. Silakan coba lagi.")
+}
+
+func logInternalError(r *http.Request, err error) {
+	reqID := ""
+	method := ""
+	path := ""
+	if r != nil {
+		reqID = middleware.GetRequestID(r.Context())
+		method = r.Method
+		if r.URL != nil {
+			path = r.URL.Path
+		}
+	}
+	slog.Error("internal_error",
+		slog.String("request_id", reqID),
+		slog.String("method", method),
+		slog.String("path", path),
+		slog.String("error", err.Error()),
+	)
 }
 
 func (h *AuthHandler) setRefreshCookie(w http.ResponseWriter, token string, expiresAt time.Time) {
@@ -79,7 +104,7 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.authSvc.Register(r.Context(), in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.Created(w, "Akun berhasil dibuat. Masukkan kode OTP yang dikirim ke WhatsApp Anda.", res)
@@ -93,7 +118,7 @@ func (h *AuthHandler) VerifyWaOtp(w http.ResponseWriter, r *http.Request) {
 	in.DeviceInfo = r.UserAgent()
 	res, err := h.authSvc.VerifyWaOtp(r.Context(), in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	h.setRefreshCookie(w, res.RefreshToken, res.RefreshExpiresAt)
@@ -107,7 +132,7 @@ func (h *AuthHandler) ResendOtp(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.authSvc.ResendOtp(r.Context(), in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Kode OTP baru telah dikirim ke WhatsApp Anda.", res)
@@ -121,7 +146,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	in.DeviceInfo = r.UserAgent()
 	res, err := h.authSvc.Login(r.Context(), in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	h.setRefreshCookie(w, res.RefreshToken, res.RefreshExpiresAt)
@@ -135,7 +160,7 @@ func (h *AuthHandler) ForgotPassword(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.authSvc.ForgotPassword(r.Context(), in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Kode OTP reset password telah dikirim ke WhatsApp terdaftar.", res)
@@ -147,7 +172,7 @@ func (h *AuthHandler) ResetPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.authSvc.ResetPassword(r.Context(), in); err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	h.clearRefreshCookie(w)
@@ -163,7 +188,7 @@ func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 	res, err := h.authSvc.Refresh(r.Context(), cookie.Value, r.UserAgent())
 	if err != nil {
 		h.clearRefreshCookie(w)
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	h.setRefreshCookie(w, res.RefreshToken, res.RefreshExpiresAt)

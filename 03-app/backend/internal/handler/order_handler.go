@@ -70,7 +70,7 @@ func (h *OrderHandler) CreateOrder(w http.ResponseWriter, r *http.Request) {
 		IdempotencyKey: idemKey,
 	})
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	if status == 0 {
@@ -107,7 +107,7 @@ func (h *OrderHandler) ListOrders(w http.ResponseWriter, r *http.Request) {
 
 	res, err := h.orderSvc.ListOrders(r.Context(), id.UserID, q.Get("group"), page, limit)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Riwayat pesanan berhasil dimuat.", res)
@@ -126,7 +126,7 @@ func (h *OrderHandler) GetOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	dto, err := h.orderSvc.GetOrderDetail(r.Context(), id.UserID, orderID)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Detail pesanan berhasil dimuat.", dto)
@@ -157,7 +157,7 @@ func (h *OrderHandler) SyncPayment(w http.ResponseWriter, r *http.Request) {
 	}
 	dto, err := h.orderSvc.SyncPayment(r.Context(), id.UserID, orderID, body.MockAction)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Status pembayaran berhasil diperbarui.", dto)
@@ -185,7 +185,7 @@ func (h *OrderHandler) CancelOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	dto, err := h.orderSvc.CancelOrder(r.Context(), id.UserID, orderID, body.Reason)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Pesanan berhasil dibatalkan dan stok telah dikembalikan.", dto)
@@ -204,7 +204,7 @@ func (h *OrderHandler) Reorder(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.orderSvc.Reorder(r.Context(), id.UserID, id.Role, orderID)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Item tersedia berhasil disalin ke keranjang.", res)
@@ -223,7 +223,7 @@ func (h *OrderHandler) CompleteOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.orderSvc.CompleteOrder(r.Context(), id.UserID, orderID)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Pesanan selesai. EXP belanja telah ditambahkan.", res)
@@ -241,7 +241,7 @@ func (h *OrderHandler) MidtransWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.orderSvc.HandleMidtransWebhook(r.Context(), payload, rawBody); err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Webhook diproses.", nil)

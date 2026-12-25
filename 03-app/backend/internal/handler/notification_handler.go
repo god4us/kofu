@@ -41,7 +41,7 @@ func (h *NotificationHandler) List(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.notifSvc.List(r.Context(), id.UserID, page, limit)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Daftar notifikasi berhasil dimuat.", res)
@@ -59,7 +59,7 @@ func (h *NotificationHandler) MarkRead(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.notifSvc.MarkRead(r.Context(), id.UserID, notifID); err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Notifikasi ditandai sudah dibaca.", nil)
@@ -72,7 +72,7 @@ func (h *NotificationHandler) MarkAllRead(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if err := h.notifSvc.MarkAllRead(r.Context(), id.UserID); err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Semua notifikasi ditandai sudah dibaca.", nil)

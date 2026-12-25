@@ -25,6 +25,7 @@ func main() {
 	}
 
 	log := logger.New(cfg.AppEnv)
+	slog.SetDefault(log)
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 

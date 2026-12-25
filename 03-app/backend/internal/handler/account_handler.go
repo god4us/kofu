@@ -26,7 +26,7 @@ func (h *AccountHandler) GetMe(w http.ResponseWriter, r *http.Request) {
 	}
 	profile, err := h.accountSvc.GetProfile(r.Context(), id.UserID)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Profil berhasil dimuat.", profile)
@@ -44,7 +44,7 @@ func (h *AccountHandler) UpdateMe(w http.ResponseWriter, r *http.Request) {
 	}
 	profile, err := h.accountSvc.UpdateProfile(r.Context(), id.UserID, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Profil berhasil diperbarui.", profile)
@@ -61,7 +61,7 @@ func (h *AccountHandler) ChangePassword(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if err := h.accountSvc.ChangePassword(r.Context(), id.UserID, in); err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Password berhasil diperbarui.", nil)
@@ -75,7 +75,7 @@ func (h *AccountHandler) ListAddresses(w http.ResponseWriter, r *http.Request) {
 	}
 	list, err := h.accountSvc.ListAddresses(r.Context(), id.UserID)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Daftar alamat berhasil dimuat.", list)
@@ -93,7 +93,7 @@ func (h *AccountHandler) CreateAddress(w http.ResponseWriter, r *http.Request) {
 	}
 	created, err := h.accountSvc.CreateAddress(r.Context(), id.UserID, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.Created(w, "Alamat baru berhasil ditambahkan.", created)
@@ -116,7 +116,7 @@ func (h *AccountHandler) UpdateAddress(w http.ResponseWriter, r *http.Request) {
 	}
 	updated, err := h.accountSvc.UpdateAddress(r.Context(), id.UserID, addrID, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Alamat berhasil diperbarui.", updated)
@@ -134,7 +134,7 @@ func (h *AccountHandler) DeleteAddress(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.accountSvc.DeleteAddress(r.Context(), id.UserID, addrID); err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Alamat berhasil dihapus.", nil)

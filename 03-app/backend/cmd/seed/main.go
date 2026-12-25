@@ -41,7 +41,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 3 * time.Minute)
 	defer cancel()
 
 	pool, err := pgxpool.New(ctx, dbURL)

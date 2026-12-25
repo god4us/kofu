@@ -26,7 +26,7 @@ func (h *CartHandler) GetCart(w http.ResponseWriter, r *http.Request) {
 	}
 	cart, err := h.cartSvc.GetCart(r.Context(), id.UserID, id.Role)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Keranjang berhasil dimuat.", cart)
@@ -52,7 +52,7 @@ func (h *CartHandler) AddItem(w http.ResponseWriter, r *http.Request) {
 	}
 	cart, err := h.cartSvc.AddItem(r.Context(), id.UserID, id.Role, variantID, body.Qty)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Produk berhasil ditambahkan ke keranjang.", cart)
@@ -77,7 +77,7 @@ func (h *CartHandler) UpdateItem(w http.ResponseWriter, r *http.Request) {
 	}
 	cart, err := h.cartSvc.UpdateItemQty(r.Context(), id.UserID, id.Role, variantID, body.Qty)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Jumlah barang berhasil diperbarui.", cart)
@@ -96,7 +96,7 @@ func (h *CartHandler) DeleteItem(w http.ResponseWriter, r *http.Request) {
 	}
 	cart, err := h.cartSvc.DeleteItem(r.Context(), id.UserID, id.Role, variantID)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Item berhasil dihapus dari keranjang.", cart)
@@ -131,7 +131,7 @@ func (h *CartHandler) MergeCart(w http.ResponseWriter, r *http.Request) {
 	}
 	cart, err := h.cartSvc.MergeCart(r.Context(), id.UserID, id.Role, mergeItems)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Keranjang berhasil digabungkan.", cart)

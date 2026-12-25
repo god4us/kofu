@@ -21,7 +21,7 @@ func (h *ShippingHandler) SearchDestinations(w http.ResponseWriter, r *http.Requ
 	q := r.URL.Query().Get("q")
 	list, err := h.shippingSvc.SearchDestinations(r.Context(), q)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Daftar destinasi berhasil dimuat.", list)
@@ -46,7 +46,7 @@ func (h *ShippingHandler) CalculateRates(w http.ResponseWriter, r *http.Request)
 	}
 	res, err := h.shippingSvc.GetRatesForAddress(r.Context(), id.UserID, addrID)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Tarif ongkir berhasil dimuat.", res)
@@ -63,7 +63,7 @@ func NewVoucherHandler(voucherSvc *service.VoucherService) *VoucherHandler {
 func (h *VoucherHandler) ListActive(w http.ResponseWriter, r *http.Request) {
 	list, err := h.voucherSvc.ListActiveVouchers(r.Context(), requestRole(r))
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Daftar voucher aktif berhasil dimuat.", list)
@@ -84,7 +84,7 @@ func (h *VoucherHandler) Validate(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.voucherSvc.ValidateVoucher(r.Context(), id.UserID, id.Role, body.Code, body.Subtotal)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Voucher valid dan dapat digunakan.", res)

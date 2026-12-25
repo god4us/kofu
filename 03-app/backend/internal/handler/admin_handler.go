@@ -53,7 +53,7 @@ func parsePageLimit(r *http.Request, defaultLimit int) (int, int) {
 func (h *AdminHandler) Dashboard(w http.ResponseWriter, r *http.Request) {
 	res, err := h.adminSvc.GetDashboard(r.Context())
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Ringkasan dashboard berhasil dimuat.", res)
@@ -85,7 +85,7 @@ func (h *AdminHandler) UploadImage(w http.ResponseWriter, r *http.Request) {
 	}
 	url, err := h.adminSvc.UploadImage(r.Context(), actor, header.Filename, header.Header.Get("Content-Type"), data)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.Created(w, "Gambar berhasil diunggah.", map[string]string{"url": url})
@@ -112,7 +112,7 @@ func (h *AdminHandler) ListProducts(w http.ResponseWriter, r *http.Request) {
 	page, limit := parsePageLimit(r, 20)
 	res, err := h.adminSvc.ListAdminProducts(r.Context(), q.Get("q"), catID, isActive, page, limit)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Daftar produk admin berhasil dimuat.", res)
@@ -126,7 +126,7 @@ func (h *AdminHandler) GetProduct(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.GetAdminProduct(r.Context(), id)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Detail produk berhasil dimuat.", res)
@@ -144,7 +144,7 @@ func (h *AdminHandler) CreateProduct(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.CreateAdminProduct(r.Context(), actor, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.Created(w, "Produk berhasil ditambahkan.", res)
@@ -167,7 +167,7 @@ func (h *AdminHandler) UpdateProduct(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.UpdateAdminProduct(r.Context(), actor, id, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Produk berhasil diperbarui.", res)
@@ -186,7 +186,7 @@ func (h *AdminHandler) ArchiveProduct(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.ArchiveAdminProduct(r.Context(), actor, id)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Status produk berhasil diperbarui.", res)
@@ -198,7 +198,7 @@ func (h *AdminHandler) ListOrders(w http.ResponseWriter, r *http.Request) {
 	page, limit := parsePageLimit(r, 20)
 	res, err := h.adminSvc.ListAdminOrders(r.Context(), q.Get("status"), q.Get("q"), page, limit)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Daftar pesanan admin berhasil dimuat.", res)
@@ -223,7 +223,7 @@ func (h *AdminHandler) ProcessOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.ProcessOrder(r.Context(), actor, id, body.Version)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Pesanan diproses.", res)
@@ -246,7 +246,7 @@ func (h *AdminHandler) ShipOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.ShipOrder(r.Context(), actor, id, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Pesanan berhasil dikirim.", res)
@@ -273,7 +273,7 @@ func (h *AdminHandler) HoldOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.HoldOrder(r.Context(), actor, id, body.Version, body.Hold, body.Reason)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Status penahanan auto-complete diperbarui.", res)
@@ -298,7 +298,7 @@ func (h *AdminHandler) CompleteOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.AdminCompleteOrder(r.Context(), actor, id, body.Version)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Pesanan diselesaikan.", res)
@@ -324,7 +324,7 @@ func (h *AdminHandler) CancelOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.AdminCancelOrder(r.Context(), actor, id, body.Version, body.Reason)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Pesanan dibatalkan dan stok dikembalikan.", res)
@@ -334,7 +334,7 @@ func (h *AdminHandler) CancelOrder(w http.ResponseWriter, r *http.Request) {
 func (h *AdminHandler) ListVouchers(w http.ResponseWriter, r *http.Request) {
 	res, err := h.adminSvc.ListAdminVouchers(r.Context())
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Daftar voucher berhasil dimuat.", res)
@@ -352,7 +352,7 @@ func (h *AdminHandler) CreateVoucher(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.CreateAdminVoucher(r.Context(), actor, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.Created(w, "Voucher berhasil dibuat.", res)
@@ -375,7 +375,7 @@ func (h *AdminHandler) UpdateVoucher(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.UpdateAdminVoucher(r.Context(), actor, id, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Voucher berhasil diperbarui.", res)
@@ -393,7 +393,7 @@ func (h *AdminHandler) DeleteVoucher(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.adminSvc.DeleteAdminVoucher(r.Context(), actor, id); err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Voucher berhasil dihapus.", nil)
@@ -411,7 +411,7 @@ func (h *AdminHandler) ListCustomers(w http.ResponseWriter, r *http.Request) {
 	page, limit := parsePageLimit(r, 20)
 	res, err := h.adminSvc.ListAdminCustomers(r.Context(), q.Get("q"), q.Get("role"), optIn, page, limit)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Daftar pelanggan berhasil dimuat.", res)
@@ -437,7 +437,7 @@ func (h *AdminHandler) OverrideCustomerTier(w http.ResponseWriter, r *http.Reque
 	}
 	res, err := h.adminSvc.OverrideCustomerTier(r.Context(), actor, id, body.Role, body.Reason)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Tier pelanggan berhasil diperbarui.", res)
@@ -451,7 +451,7 @@ func (h *AdminHandler) ExportWaCSV(w http.ResponseWriter, r *http.Request) {
 	}
 	data, _, err := h.adminSvc.ExportWaOptInCSV(r.Context(), actor)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
@@ -464,7 +464,7 @@ func (h *AdminHandler) ExportWaCSV(w http.ResponseWriter, r *http.Request) {
 func (h *AdminHandler) GetCMS(w http.ResponseWriter, r *http.Request) {
 	res, err := h.adminSvc.GetCMS(r.Context())
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Data CMS berhasil dimuat.", res)
@@ -482,7 +482,7 @@ func (h *AdminHandler) CreateBanner(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.CreateBanner(r.Context(), actor, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.Created(w, "Banner berhasil ditambahkan.", res)
@@ -505,7 +505,7 @@ func (h *AdminHandler) UpdateBanner(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.UpdateBanner(r.Context(), actor, id, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Banner berhasil diperbarui.", res)
@@ -523,7 +523,7 @@ func (h *AdminHandler) DeleteBanner(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.adminSvc.DeleteBanner(r.Context(), actor, id); err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Banner berhasil dihapus.", nil)
@@ -541,7 +541,7 @@ func (h *AdminHandler) CreateFAQ(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.CreateFAQ(r.Context(), actor, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.Created(w, "FAQ berhasil ditambahkan.", res)
@@ -564,7 +564,7 @@ func (h *AdminHandler) UpdateFAQ(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.UpdateFAQ(r.Context(), actor, id, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "FAQ berhasil diperbarui.", res)
@@ -582,7 +582,7 @@ func (h *AdminHandler) DeleteFAQ(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.adminSvc.DeleteFAQ(r.Context(), actor, id); err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "FAQ berhasil dihapus.", nil)
@@ -600,7 +600,7 @@ func (h *AdminHandler) CreateCategory(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.CreateCategory(r.Context(), actor, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.Created(w, "Kategori berhasil ditambahkan.", res)
@@ -623,7 +623,7 @@ func (h *AdminHandler) UpdateCategory(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.UpdateCategory(r.Context(), actor, id, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Kategori berhasil diperbarui.", res)
@@ -641,7 +641,7 @@ func (h *AdminHandler) DeleteCategory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.adminSvc.DeleteCategory(r.Context(), actor, id); err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Kategori berhasil dihapus.", nil)
@@ -659,7 +659,7 @@ func (h *AdminHandler) CreateSizeGuide(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.CreateSizeGuide(r.Context(), actor, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.Created(w, "Panduan ukuran berhasil ditambahkan.", res)
@@ -682,7 +682,7 @@ func (h *AdminHandler) UpdateSizeGuide(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.UpdateSizeGuide(r.Context(), actor, id, in)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Panduan ukuran berhasil diperbarui.", res)
@@ -700,7 +700,7 @@ func (h *AdminHandler) DeleteSizeGuide(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.adminSvc.DeleteSizeGuide(r.Context(), actor, id); err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Panduan ukuran berhasil dihapus.", nil)
@@ -710,7 +710,7 @@ func (h *AdminHandler) DeleteSizeGuide(w http.ResponseWriter, r *http.Request) {
 func (h *AdminHandler) GetSettings(w http.ResponseWriter, r *http.Request) {
 	res, err := h.adminSvc.GetSettings(r.Context())
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Pengaturan sistem berhasil dimuat.", res)
@@ -728,7 +728,7 @@ func (h *AdminHandler) UpdateSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.adminSvc.UpdateSettings(r.Context(), actor, updates)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Pengaturan sistem berhasil diperbarui.", res)
@@ -739,7 +739,7 @@ func (h *AdminHandler) ListAuditLogs(w http.ResponseWriter, r *http.Request) {
 	page, limit := parsePageLimit(r, 20)
 	res, err := h.adminSvc.ListAuditLogs(r.Context(), q.Get("entity_type"), q.Get("action"), page, limit)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Audit log berhasil dimuat.", res)

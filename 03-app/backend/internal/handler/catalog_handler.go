@@ -29,7 +29,7 @@ func requestRole(r *http.Request) string {
 func (h *CatalogHandler) GetStorefront(w http.ResponseWriter, r *http.Request) {
 	data, err := h.catalogSvc.GetStorefront(r.Context(), requestRole(r))
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Data etalase berhasil dimuat.", data)
@@ -79,7 +79,7 @@ func (h *CatalogHandler) ListProducts(w http.ResponseWriter, r *http.Request) {
 		Limit:        limit,
 	})
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Daftar produk berhasil dimuat.", res)
@@ -89,7 +89,7 @@ func (h *CatalogHandler) GetProductBySlug(w http.ResponseWriter, r *http.Request
 	slug := chi.URLParam(r, "slug")
 	detail, err := h.catalogSvc.GetProductBySlug(r.Context(), requestRole(r), slug)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Detail produk berhasil dimuat.", detail)
@@ -98,7 +98,7 @@ func (h *CatalogHandler) GetProductBySlug(w http.ResponseWriter, r *http.Request
 func (h *CatalogHandler) ListFAQs(w http.ResponseWriter, r *http.Request) {
 	res, err := h.catalogSvc.ListFAQs(r.Context())
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	httpresp.OK(w, "Daftar FAQ berhasil dimuat.", res)
