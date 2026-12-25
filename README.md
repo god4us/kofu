@@ -25,11 +25,29 @@
 | Live Environment | Endpoint |
 | :--- | :--- |
 | **Live Storefront & Admin (Vercel)** | [https://kofukids.vercel.app](https://kofukids.vercel.app) |
-| **Live REST API Healthcheck (Railway)** | [https://kofu.up.railway.app/readyz](https://kofu.up.railway.app/readyz) |
+| **Live REST API Health (Railway)** | [https://kofu.up.railway.app/readyz](https://kofu.up.railway.app/readyz) |
 | **Database & Media Storage (Supabase)** | PostgreSQL 16 (Transaction Pooler `cache_describe`) · S3 Bucket `kofu-media` |
 | **Payment Gateway** | Midtrans Sandbox (QRIS & Virtual Account · SHA-512 Webhook) |
 
 ![Kofu — Modern Kids D2C & Member VIP Showcase](./05-portfolio/00-dribbble-cover.png)
+
+---
+
+## Key Engineering Highlights
+
+- **Tiered VIP Drop & Concurrency-Safe Checkout:** 3-phase release lifecycle (`COMING_SOON` → `VIP_EARLY_ACCESS` → `OPEN`), server-side pricing & voucher validation, `SELECT ... FOR UPDATE ORDER BY id ASC` anti-overselling locks, `Idempotency-Key` protection, and automatic `60m` expiration / self-cancel stock recovery.
+- **Lifetime EXP VIP Engine & Order Recovery:** Automated `AUTO_COMPLETE` (`shipped_at + 3d + 48h` with Admin `Hold Auto-Complete` dispute lock), automatic `lifetime_spend` accumulation, grandfathered `MEMBER_VIP` promotion, and 1-click idempotent `Ulangi Transaksi` (reorder).
+- **Production Cloud & Pooler Engineering:** Go (`chi`, `pgx/v5`, `sqlc`) containerized on Railway connected to Supabase PostgreSQL 16 Pooler (`QueryExecModeCacheDescribe` + UUID type registration for `[]uuid.UUID` & `JSONB` compatibility), Supabase S3 (`kofu-media`) media pipeline, and structured `slog` JSON logging with automatic credential redaction.
+- **Full-Control Web Admin (`/admin`) & Design System:** Complete operational backoffice (KPI dashboard, SKU/drop scheduler, tier/time-scoped vouchers, order fulfillment & resi, dynamic CMS/FAQ/size guides, WA opt-in CSV export, audit logs) sharing Editorial Fashion v2.0 tokens with the iOS-first storefront.
+
+```mermaid
+flowchart LR
+    User["Customers & Admin (iOS / Desktop)"] --> Vercel["Vercel (Next.js 15 App Router)"]
+    Vercel --> Railway["Railway (Go chi / pgx/v5 / sqlc · Docker alpine:3.21)"]
+    Railway --> SupabaseDB["Supabase PostgreSQL 16 (Pooler cache_describe)"]
+    Railway --> SupabaseS3["Supabase S3 Storage (kofu-media)"]
+    Railway --> Midtrans["Midtrans Sandbox (QRIS / VA + Webhook)"]
+```
 
 ---
 
@@ -44,25 +62,6 @@ Use the credentials below to explore storefront flows, VIP early-access pricing,
 | **Web Admin** (`/admin`) | `admin_kofu` / `6281100000001` | `Kofu1234` | `123456` |
 
 > **Security Note:** These are public sandbox demo accounts for reviewers and recruiters. Production secrets, server keys, and `DATABASE_URL` values are never stored in this repository.
-
----
-
-## Engineering Highlights & Architecture
-
-```mermaid
-flowchart LR
-    User["Customers & Admin (iOS / Desktop)"] --> Vercel["Vercel (Next.js 15 App Router)"]
-    Vercel --> Railway["Railway (Go chi / pgx/v5 / sqlc · Docker alpine:3.21)"]
-    Railway --> SupabaseDB["Supabase PostgreSQL 16 (Pooler cache_describe)"]
-    Railway --> SupabaseS3["Supabase S3 Storage (kofu-media)"]
-    Railway --> Midtrans["Midtrans Sandbox (QRIS / VA + Webhook)"]
-```
-
-- **WhatsApp-First Auth & Cross-Device Cart:** Login via username or WhatsApp number + password, 6-digit WA OTP verification, JWT access token + `HttpOnly; SameSite=Lax` refresh cookie rotation, and persistent server-side cart sync across mobile & desktop.
-- **Lifetime EXP Member VIP & Tiered Drop:** Cumulative lifetime spend (excluding shipping) auto-upgrades shoppers to `MEMBER_VIP`, unlocking VIP pricing, `VIP_ONLY` vouchers, and 12-hour early access before public drop release. Non-VIP visitors see masked VIP price teasers (`Rp •5.000`).
-- **Concurrency-Safe Orders & Background Worker:** Idempotent checkout (`Idempotency-Key`), atomic stock reservation, self-cancel restock, one-click *Ulangi Transaksi* (filters out-of-stock SKUs), and `SKIP LOCKED` scheduler for order expiration, auto-completion (`3d + 48h`), and VIP upgrades.
-- **Full-Control Web Admin:** Multi-photo product & drop scheduler editor, 4-tab CMS (Banners & Top-Bar, Categories, Size Guides, Public FAQ), full-width order management with *Hold Auto-Complete*, mandatory-reason VIP tier overrides, WA Opt-In CSV export, and append-only Audit Logs.
-- **Production Hardening (`32ed6b5`):** Supabase Pooler runs on `pgx.QueryExecModeCacheDescribe` with `google/uuid` scalar/array type registration in `AfterConnect` for full compatibility with `ANY($1::uuid[])` and JSONB parameters without named prepared statement conflicts; all HTTP `>= 500` responses emit redacted structured `slog.Error("internal_error", ...)` logs with `request_id`, `method`, `path`, and error details.
 
 ---
 
